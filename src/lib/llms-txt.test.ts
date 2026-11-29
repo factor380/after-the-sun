@@ -3,6 +3,7 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
+import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
@@ -67,7 +68,7 @@ describe("buildLlmsTxt", () => {
     const pages = pageSection(text);
     const lines = linkLines(pages);
 
-    expect(lines).toHaveLength(2 + publicRegionPages().length + 5);
+    expect(lines).toHaveLength(2 + publicRegionPages().length + 6);
     expect(SUNSET_REGIONS).toHaveLength(7);
     expect(publicRegionPages()).toHaveLength(SUNSET_REGIONS.length + 1);
     expect(pages).toContain(`](${origin}/regions):`);
@@ -90,6 +91,9 @@ describe("buildLlmsTxt", () => {
     expect(pages).toContain(`](${origin}${SHFELA_SOUTH_SUNSET_GUIDE.path}):`);
     expect(pages).toContain(SHFELA_SOUTH_SUNSET_GUIDE.title);
     expect(pages).toContain(SHFELA_SOUTH_SUNSET_GUIDE.description);
+    expect(pages).toContain(`](${origin}${NEGEV_RAMON_SUNSET_GUIDE.path}):`);
+    expect(pages).toContain(NEGEV_RAMON_SUNSET_GUIDE.title);
+    expect(pages).toContain(NEGEV_RAMON_SUNSET_GUIDE.description);
     expect(pages).toContain(`](${origin}/sitemap.xml):`);
     expect(pages).toContain("המפה הקהילתית של נקודות השקיעה בישראל.");
     expect(pages).toContain("אלה נקודות השקיעה שסומנו בתל אביב–יפו על המפה.");
@@ -289,6 +293,7 @@ describe("canonical domain", () => {
         `${origin}${NORTH_GOLAN_SUNSET_GUIDE.path}`,
         `${origin}${WINTER_COAST_SUNSET_GUIDE.path}`,
         `${origin}${SHFELA_SOUTH_SUNSET_GUIDE.path}`,
+        `${origin}${NEGEV_RAMON_SUNSET_GUIDE.path}`,
       ]),
     );
 

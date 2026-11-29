@@ -5,6 +5,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { SpotLinkList } from "@/components/spots/SpotLinkList";
 import { T } from "@/components/T";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
+import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
@@ -146,6 +147,7 @@ export default async function RegionPage({ params }: PageProps) {
         NORTH_GOLAN_SUNSET_GUIDE,
         WINTER_COAST_SUNSET_GUIDE,
         SHFELA_SOUTH_SUNSET_GUIDE,
+        NEGEV_RAMON_SUNSET_GUIDE,
       ]
         .filter((guide) => listedRegionSlugs(guide).includes(region.slug))
         .map((guide) => (

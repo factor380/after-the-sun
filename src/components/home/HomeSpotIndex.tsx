@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SpotAmenityIcons } from "@/components/spots/SpotAmenities";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
+import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
@@ -36,6 +37,9 @@ export function HomeSpotIndex({ spots }: { spots: SpotSummary[] }) {
           </li>
           <li>
             <Link href={SHFELA_SOUTH_SUNSET_GUIDE.path}>מדריך שקיעה בדרום ובשפלה</Link>
+          </li>
+          <li>
+            <Link href={NEGEV_RAMON_SUNSET_GUIDE.path}>מדריך שקיעה בנגב ובמצפה רמון</Link>
           </li>
         </ul>
       </nav>

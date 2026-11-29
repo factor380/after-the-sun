@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { JERUSALEM_SUNSET_PLACES } from "../src/lib/guides/jerusalem-sunset";
+import { NEGEV_RAMON_SUNSET_PLACES } from "../src/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_PLACES } from "../src/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_PLACES } from "../src/lib/guides/shfela-south-sunset";
 import { WINTER_COAST_SUNSET_PLACES } from "../src/lib/guides/winter-coast-sunset";
@@ -45,6 +46,7 @@ const GUIDE_SPOT_PATHS = new Set([
   ...NORTH_GOLAN_SUNSET_PLACES.map((place) => place.path),
   ...WINTER_COAST_SUNSET_PLACES.map((place) => place.path),
   ...SHFELA_SOUTH_SUNSET_PLACES.map((place) => place.path),
+  ...NEGEV_RAMON_SUNSET_PLACES.map((place) => place.path),
 ]);
 
 const TINY_JPEG = Buffer.from([
