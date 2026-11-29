@@ -122,6 +122,114 @@ describe("spotFaq", () => {
         region: "   ",
       }),
     ).toEqual([]);
+    expect(spotFaq({ name: "גבעת אברנם הנקין", lat: 91, lng: 34 })).toEqual([]);
+  });
+
+  it("omits the sunset question when coordinates are missing", () => {
+    expect(
+      spotFaq({ name: "עכו", parking: "yes", region: "צפון" }).map((item) => item.question),
+    ).toEqual(["איפה חונים בעכו?", "איפה נמצאת הנקודה עכו?"]);
+    expect(
+      spotFaq({ name: "עכו", lat: 32.9, parking: "yes" }).some((item) =>
+        item.question.startsWith("מתי השקיעה"),
+      ),
+    ).toBe(false);
+  });
+
+  it("states the December and June sunset range for Palmachim and Tel Aviv", () => {
+    const palmachim = spotFaq({
+      name: "חוף פלמחים",
+      region: "מישור החוף הדרומי",
+      lat: 31.926,
+      lng: 34.697,
+    });
+    expect(palmachim.at(-1)).toEqual({
+      question: "מתי השקיעה בחוף פלמחים?",
+      answer: "השקיעה בחוף פלמחים חלה בערך בין 16:42 בדצמבר ל-19:51 ביוני.",
+    });
+    expect(palmachim.at(-1)?.answer).not.toContain("היום");
+
+    const telAviv = spotFaq({
+      name: "תל אביב",
+      region: "תל אביב",
+      lat: 32.0853,
+      lng: 34.7818,
+    });
+    expect(telAviv.at(-1)).toEqual({
+      question: "מתי השקיעה בתל אביב?",
+      answer: "השקיעה בתל אביב חלה בערך בין 16:41 בדצמבר ל-19:51 ביוני.",
+    });
+
+    const pageUrl = "https://after-the-sun.com/spots/hof-palmachim";
+    const data = spotFaqJsonLd("חוף פלמחים", palmachim, pageUrl) as {
+      mainEntity: { acceptedAnswer: { text: string } }[];
+    };
+    expect(data.mainEntity.map((item) => item.acceptedAnswer.text)).toEqual(
+      palmachim.map((item) => item.answer),
+    );
+  });
+
+  it("uses a coordinate region without the stored-label sentence when region is empty", () => {
+    const items = spotFaq({
+      name: "מרפסת ים המלח במצפה יריחו",
+      region: null,
+      lat: 31.8248239595982,
+      lng: 35.4037721141037,
+      parking: "yes",
+      accessibility: "yes",
+    });
+
+    expect(items.map((item) => item.question)).toEqual([
+      "איפה חונים במרפסת ים המלח במצפה יריחו?",
+      "מה הנגישות במרפסת ים המלח במצפה יריחו?",
+      "איפה נמצאת הנקודה מרפסת ים המלח במצפה יריחו?",
+      "מתי השקיעה במרפסת ים המלח במצפה יריחו?",
+    ]);
+    expect(items[2]).toEqual({
+      question: "איפה נמצאת הנקודה מרפסת ים המלח במצפה יריחו?",
+      answer: "הנקודה מופיעה בעמוד האזור שומרון ובנימין.",
+      regionLink: { href: "/regions/samaria", name: "שומרון ובנימין" },
+    });
+    expect(items[2]?.answer).not.toContain("האזור שסומן");
+    expect(items[3]?.answer).toBe(
+      "השקיעה במרפסת ים המלח במצפה יריחו חלה בערך בין 16:39 בדצמבר ל-19:48 ביוני.",
+    );
+  });
+
+  it("drops an unmatched label when coordinates assign a page", () => {
+    const items = spotFaq({
+      name: "מצפור הבדיקה",
+      region: "אפק",
+      lat: 31.7,
+      lng: 34.75,
+    });
+
+    expect(items[0]).toEqual({
+      question: "איפה נמצאת הנקודה מצפור הבדיקה?",
+      answer: "הנקודה מופיעה בעמוד האזור הדרום והשפלה.",
+      regionLink: { href: "/regions/south-shfela", name: "הדרום והשפלה" },
+    });
+    expect(items[0]?.answer).not.toContain("האזור שסומן");
+    expect(items[0]?.answer).not.toContain("אפק");
+  });
+
+  it("keeps a stored region when the coordinates sit in another box", () => {
+    const items = spotFaq({
+      name: "פארק אפק",
+      region: "מרכז שומרון",
+      lat: 32.1077,
+      lng: 34.9681,
+    });
+    const location = items.find((item) => item.regionLink);
+
+    expect(location?.answer).toBe(
+      "האזור שסומן: מרכז שומרון. הנקודה מופיעה בעמוד האזור שומרון ובנימין.",
+    );
+    expect(location?.regionLink).toEqual({
+      href: "/regions/samaria",
+      name: "שומרון ובנימין",
+    });
+    expect(location?.answer).not.toContain("השרון");
   });
 
   it("contracts the definite article and leaves a radical ה in place", () => {

@@ -62,9 +62,6 @@ if (!SEEDED_SPOT) throw new Error("missing seeded tel aviv spot");
 const NO_FAQ_SPOT = E2E_SEED_SPOTS.find((spot) => spot.id === "e2e-no-faq");
 if (!NO_FAQ_SPOT) throw new Error("missing seeded spot without a region");
 
-/** The only seeded spot stored with an empty region. Any other blank label fails the guard. */
-const EMPTY_REGION_FIXTURE = "נקודה בלי פרטים (e2e-no-faq): empty region";
-
 let createdSpotId: string | null = null;
 
 test.describe.configure({ mode: "serial" });
@@ -220,9 +217,11 @@ test("every published spot belongs to one region page", async ({ request }) => {
     id: string;
     name: string;
     region: string | null;
+    lat: number;
+    lng: number;
   }[];
   const missing = unassignedSpotSummaries(spots);
-  expect(missing, missing.join("\n")).toEqual([EMPTY_REGION_FIXTURE]);
+  expect(missing, missing.join("\n")).toEqual([]);
 
   const html = new Map<string, string>();
   for (const region of SUNSET_REGIONS) {
@@ -236,8 +235,9 @@ test("every published spot belongs to one region page", async ({ request }) => {
       html.get(region.slug)?.includes(`/spots/${spot.slug}`),
     ).map((region) => region.slug);
     const label = spot.region?.trim() ?? "";
+    // A null stored region is no longer enough to hide a spot that has coordinates inside a box.
     if (!label) {
-      expect(hits, `${spot.name} (${spot.id}): empty region`).toEqual([]);
+      expect(hits, `${spot.name} (${spot.id}): empty region`).toEqual(["south-shfela"]);
       continue;
     }
     expect(hits, `${spot.name} (${spot.id}): ${label}`).toEqual([
@@ -269,7 +269,7 @@ test("every published spot belongs to one region page", async ({ request }) => {
   }
 });
 
-test("spot FAQ is visible with FAQPage JSON-LD, and absent when nothing applies", async ({
+test("spot FAQ is visible with FAQPage JSON-LD, including a sunset range from coordinates", async ({
   page,
 }) => {
   await page.goto(`/spots/${SEEDED_SPOT.slug}`, { waitUntil: "domcontentloaded" });
@@ -322,15 +322,52 @@ test("spot FAQ is visible with FAQPage JSON-LD, and absent when nothing applies"
 
   await page.goto(`/spots/${NO_FAQ_SPOT.slug}`, { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1, name: NO_FAQ_SPOT.name })).toBeVisible();
-  await expect(page.locator("#spot-faq")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "שאלות נפוצות" })).toHaveCount(0);
-  const emptyHtml = await page.content();
-  expect(jsonLdBlocks(emptyHtml).flatMap((block) => findTypedNodes(block, "FAQPage"))).toEqual(
-    [],
+  const bare = page.locator("#spot-faq");
+  await expect(bare).toBeVisible();
+  const bareExpected = spotFaq(NO_FAQ_SPOT);
+  expect(bareExpected.map((item) => item.question)).toEqual([
+    "איפה נמצאת הנקודה נקודה בלי פרטים?",
+    "מתי השקיעה בנקודה בלי פרטים?",
+  ]);
+  expect(bareExpected.some((item) => item.question.startsWith("איפה חונים"))).toBe(false);
+  expect(bareExpected.some((item) => item.question.startsWith("מה הנגישות"))).toBe(false);
+  const bareLocation = bareExpected.find((item) => item.regionLink);
+  expect(bareLocation?.answer).not.toContain("האזור שסומן");
+  expect(bareLocation?.regionLink).toEqual({
+    href: "/regions/south-shfela",
+    name: "הדרום והשפלה",
+  });
+  await expect(bare.locator("dt")).toHaveCount(bareExpected.length);
+  for (const item of bareExpected) {
+    await expect(bare.getByText(item.question, { exact: true })).toBeVisible();
+    await expect(bare).toContainText(item.answer);
+  }
+  const bareHtml = await page.content();
+  const bareRendered = visibleFaqs(bareHtml);
+  expect(bareRendered).toEqual(
+    bareExpected.map(({ question, answer }) => ({ question, answer })),
   );
+  const bareFaqs = jsonLdBlocks(bareHtml).flatMap((block) => findTypedNodes(block, "FAQPage"));
+  expect(bareFaqs).toHaveLength(1);
+  const bareEntities = bareFaqs[0]?.mainEntity as {
+    "@type"?: string;
+    name?: string;
+    acceptedAnswer?: { "@type"?: string; text?: string };
+  }[];
+  expect(bareEntities).toHaveLength(bareRendered.length);
+  for (const [index, entity] of bareEntities.entries()) {
+    expect(entity["@type"]).toBe("Question");
+    expect(entity.name).toBe(bareRendered[index]?.question);
+    expect(entity.acceptedAnswer?.["@type"]).toBe("Answer");
+    expect(entity.acceptedAnswer?.text).toBe(bareRendered[index]?.answer);
+  }
   expect(
-    jsonLdBlocks(emptyHtml).flatMap((block) => findTypedNodes(block, "TouristAttraction")),
+    jsonLdBlocks(bareHtml).flatMap((block) => findTypedNodes(block, "TouristAttraction")),
   ).toHaveLength(1);
+  const regionLinks = page.locator('a[href="/regions/south-shfela"]');
+  await expect(regionLinks).toHaveCount(2);
+  await expect(regionLinks.nth(0)).toHaveText("הדרום והשפלה");
+  await expect(regionLinks.nth(1)).toHaveText("הדרום והשפלה");
 });
 
 test("judea-samaria redirects only when this branch defines that redirect", async ({

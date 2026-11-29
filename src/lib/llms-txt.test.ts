@@ -118,7 +118,7 @@ describe("buildLlmsTxt", () => {
     for (const page of publicRegionPages()) {
       const entry = entries.find((item) => item.url === `${origin}${page.path}`);
       expect((entry?.lastModified as Date).toISOString(), page.path).toBe(
-        "2026-11-22T00:00:00.000Z",
+        "2026-11-29T00:00:00.000Z",
       );
     }
     expect(entries.some((entry) => entry.url === `${origin}/regions/judea-samaria`)).toBe(

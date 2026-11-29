@@ -2,8 +2,9 @@
  * Public region landing pages.
  *
  * Spots store a free-text `region` (often a city or area, such as "תל אביב–יפו").
- * A spot is listed on the first region whose matchers hit that text. Coordinates
- * are not used, so a contributor's label is what decides the page.
+ * A spot is listed on the first region whose matchers hit that text. When the
+ * label is empty or matches nothing, `regionForSpot` can still place the point
+ * with a bounding box. A label that matches always wins over the box.
  */
 
 export type SunsetRegion = {
@@ -318,31 +319,130 @@ export function matchingRegion(regionText: string | null | undefined): SunsetReg
   return findRegion(tokens, false) ?? findRegion(tokens, true);
 }
 
+type RegionCoordBox = {
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+};
+
+/**
+ * Coordinate fallback, checked in this order. Earlier areas win on overlap.
+ * Tel Aviv stops short of Herzliya and Palmachim. Jerusalem stops short of
+ * Har Gilo and of the Judean desert / Jordan Valley. The south box is what
+ * remains for the coastal plain, the Negev, Eilat, and the Dead Sea shore.
+ */
+const REGION_COORD_AREAS: readonly {
+  slug: string;
+  boxes: readonly RegionCoordBox[];
+}[] = [
+  {
+    slug: "tel-aviv",
+    boxes: [{ minLat: 32.03, maxLat: 32.14, minLng: 34.74, maxLng: 34.85 }],
+  },
+  {
+    slug: "jerusalem",
+    boxes: [{ minLat: 31.728, maxLat: 31.88, minLng: 35.14, maxLng: 35.28 }],
+  },
+  {
+    slug: "judea",
+    boxes: [{ minLat: 31.35, maxLat: 31.727, minLng: 35.0, maxLng: 35.32 }],
+  },
+  {
+    slug: "samaria",
+    boxes: [{ minLat: 31.72, maxLat: 32.4, minLng: 35.08, maxLng: 35.55 }],
+  },
+  {
+    slug: "sharon-coast",
+    boxes: [
+      { minLat: 32.145, maxLat: 32.58, minLng: 34.73, maxLng: 34.99 },
+      { minLat: 32.04, maxLat: 32.22, minLng: 34.86, maxLng: 35.0 },
+    ],
+  },
+  {
+    slug: "haifa-north",
+    boxes: [
+      { minLat: 32.58, maxLat: 33.42, minLng: 34.85, maxLng: 35.15 },
+      { minLat: 32.42, maxLat: 33.42, minLng: 35.1, maxLng: 35.95 },
+    ],
+  },
+  {
+    slug: "south-shfela",
+    boxes: [{ minLat: 29.48, maxLat: 32.029, minLng: 34.3, maxLng: 35.6 }],
+  },
+];
+
+export type SpotRegionSource = {
+  region?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+};
+
+/**
+ * The region page for a spot. A stored label that matches wins, even when
+ * the coordinates sit in another area. Otherwise a bounding box may assign
+ * the point. Missing coordinates, or a point outside every box, stay unassigned.
+ */
+export function regionForSpot(spot: SpotRegionSource): SunsetRegion | undefined {
+  const fromLabel = matchingRegion(spot.region);
+  if (fromLabel) return fromLabel;
+  return regionFromCoordinates(spot.lat, spot.lng);
+}
+
+function regionFromCoordinates(
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+): SunsetRegion | undefined {
+  if (typeof lat !== "number" || typeof lng !== "number") return undefined;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
+  for (const area of REGION_COORD_AREAS) {
+    const inside = area.boxes.some(
+      (box) =>
+        lat >= box.minLat && lat <= box.maxLat && lng >= box.minLng && lng <= box.maxLng,
+    );
+    if (!inside) continue;
+    return getRegionBySlug(area.slug);
+  }
+  return undefined;
+}
+
 export function spotMatchesRegion(
   regionText: string | null | undefined,
   region: SunsetRegion,
+  coords?: { lat?: number | null; lng?: number | null } | null,
 ): boolean {
-  return matchingRegion(regionText)?.slug === region.slug;
+  return (
+    regionForSpot({
+      region: regionText,
+      lat: coords?.lat,
+      lng: coords?.lng,
+    })?.slug === region.slug
+  );
 }
 
-export function filterSpotsForRegion<T extends { region: string | null }>(
-  spots: readonly T[],
-  region: SunsetRegion,
-): T[] {
-  return spots.filter((spot) => spotMatchesRegion(spot.region, region));
+export function filterSpotsForRegion<
+  T extends { region: string | null; lat?: number | null; lng?: number | null },
+>(spots: readonly T[], region: SunsetRegion): T[] {
+  return spots.filter((spot) => spotMatchesRegion(spot.region, region, spot));
 }
 
 /**
- * Spots that land on no region page. An empty label is listed here.
- * Callers should put the result in the assertion message so a blank region
- * fails in the open instead of being skipped.
+ * Spots that land on no region page. An empty or unknown label is listed
+ * here unless a coordinate box assigns it. Callers should put the result
+ * in the assertion message so a blank region fails in the open.
  */
 export function unassignedSpotSummaries(
-  spots: readonly { id: string; name: string; region: string | null | undefined }[],
+  spots: readonly {
+    id: string;
+    name: string;
+    region: string | null | undefined;
+    lat?: number | null;
+    lng?: number | null;
+  }[],
 ): string[] {
   return spots.flatMap((spot) => {
+    if (regionForSpot(spot)) return [];
     const label = typeof spot.region === "string" ? spot.region.trim() : "";
-    if (matchingRegion(label)) return [];
     return [`${spot.name} (${spot.id}): ${label || "empty region"}`];
   });
 }
