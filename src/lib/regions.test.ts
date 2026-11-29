@@ -8,6 +8,7 @@ import {
   getRegionBySlug,
   matchingRegion,
   publicRegionPages,
+  regionForSpot,
   regionPath,
   regionSpotCountLabel,
   unassignedSpotSummaries,
@@ -299,7 +300,7 @@ describe("sunset regions", () => {
       { spot: "תצפית בגמזו", label: "מרכז", slug: "south-shfela" },
       { spot: "עכו", label: "צפון", slug: "haifa-north" },
       { spot: "יער יתיר", label: "יער יתיר", slug: "south-shfela" },
-      { spot: "גבעת אברנם הנקין", label: null, slug: undefined },
+      { spot: "גבעת אברהם הנקין", label: "נגב", slug: "south-shfela" },
     ] as const;
 
     expect(live.map((entry) => entry.spot)).toEqual([
@@ -307,7 +308,7 @@ describe("sunset regions", () => {
       "תצפית בגמזו",
       "עכו",
       "יער יתיר",
-      "גבעת אברנם הנקין",
+      "גבעת אברהם הנקין",
     ]);
 
     for (const entry of live) {
@@ -350,16 +351,62 @@ describe("sunset regions", () => {
     const missing = unassignedSpotSummaries(
       live.map((entry) => ({ id: entry.spot, name: entry.spot, region: entry.label })),
     );
-    expect(missing, missing.join("\n")).toEqual([
-      "גבעת אברנם הנקין (גבעת אברנם הנקין): empty region",
-    ]);
+    expect(missing, missing.join("\n")).toEqual([]);
   });
 
-  it("names every seeded spot that has no region page", () => {
+  it("assigns every seeded spot, including a null region inside a box", () => {
     const missing = unassignedSpotSummaries(E2E_SEED_SPOTS);
-    expect(missing, missing.join("\n")).toEqual([
-      "נקודה בלי פרטים (e2e-no-faq): empty region",
+    expect(missing, missing.join("\n")).toEqual([]);
+
+    const spot = E2E_SEED_SPOTS.find((item) => item.id === "e2e-no-faq");
+    const south = getRegionBySlug("south-shfela");
+    if (!spot || !south) throw new Error("missing south region or empty-region seed");
+    expect(spot.region).toBeNull();
+    expect(filterSpotsForRegion([spot], south).map((item) => item.id)).toEqual(["e2e-no-faq"]);
+    for (const region of SUNSET_REGIONS) {
+      if (region.slug === "south-shfela") continue;
+      expect(filterSpotsForRegion([spot], region), region.slug).toEqual([]);
+    }
+  });
+
+  it("assigns unlabeled points by box and lets a stored label win", () => {
+    expect(regionForSpot({ region: null, lat: 31.8248, lng: 35.4038 })?.slug).toBe("samaria");
+    expect(regionForSpot({ region: null, lat: 31.8248239595982, lng: 35.4037721141037 })?.slug).toBe(
+      "samaria",
+    );
+    expect(regionForSpot({ region: "ירושלים", lat: 31.8251, lng: 35.2533 })?.slug).toBe(
+      "jerusalem",
+    );
+    expect(regionForSpot({ region: null, lat: 31.8251, lng: 35.2533 })?.slug).toBe("jerusalem");
+    expect(regionForSpot({ lat: 31.8251, lng: 35.2533 })?.slug).toBe("jerusalem");
+    expect(regionForSpot({ region: "נפת חדרה", lat: 32.7008, lng: 34.9798 })?.slug).toBe(
+      "sharon-coast",
+    );
+    expect(regionForSpot({ lat: 32.7008, lng: 34.9798 })?.slug).toBe("haifa-north");
+    expect(regionForSpot({ region: "מרכז שומרון", lat: 32.1077, lng: 34.9681 })?.slug).toBe(
+      "samaria",
+    );
+    expect(regionForSpot({ lat: 32.1077, lng: 34.9681 })?.slug).toBe("sharon-coast");
+    expect(regionForSpot({ region: null, lat: 31.7, lng: 34.75 })?.slug).toBe("south-shfela");
+    expect(regionForSpot({ region: "   ", lat: 31.7, lng: 34.75 })?.slug).toBe("south-shfela");
+    expect(regionForSpot({ region: "אילת", lat: 32.0853, lng: 34.7818 })?.slug).toBe(
+      "south-shfela",
+    );
+    expect(regionForSpot({ region: "גוש עציון", lat: 31.725, lng: 35.1634 })?.slug).toBe("judea");
+    expect(regionForSpot({ lat: 31.725, lng: 35.1634 })?.slug).toBe("judea");
+    expect(regionForSpot({ lat: 32.162, lng: 34.795 })?.slug).toBe("sharon-coast");
+    expect(regionForSpot({ lat: 31.926, lng: 34.697 })?.slug).toBe("south-shfela");
+    expect(regionForSpot({ lat: 29.558, lng: 34.952 })?.slug).toBe("south-shfela");
+    expect(regionForSpot({ lat: 30.603, lng: 34.797 })?.slug).toBe("south-shfela");
+    expect(regionForSpot({ region: "אפק", lat: 31.7, lng: 34.75 })?.slug).toBe("south-shfela");
+    expect(regionForSpot({ region: null, lat: 31.7 })).toBeUndefined();
+    expect(regionForSpot({ region: null, lat: 32.08, lng: 34.5 })).toBeUndefined();
+    expect(regionForSpot({ region: "אפק" })).toBeUndefined();
+
+    const outside = unassignedSpotSummaries([
+      { id: "sea", name: "ים", region: null, lat: 32.08, lng: 34.5 },
     ]);
+    expect(outside).toEqual(["ים (sea): empty region"]);
   });
 
   it("builds ItemList and BreadcrumbList JSON-LD without raw <", () => {

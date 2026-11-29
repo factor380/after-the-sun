@@ -16,7 +16,7 @@ import { T } from "@/components/T";
 import { dictionary } from "@/lib/i18n/dictionaries";
 import { sunsetTime } from "@/lib/geo/sunset";
 import { allowStaticDataFallback } from "@/lib/static-data-fallback";
-import { matchingRegion, regionPath } from "@/lib/regions";
+import { matchingRegion, regionForSpot, regionPath } from "@/lib/regions";
 import {
   SITE_NAME,
   absoluteUrl,
@@ -156,7 +156,7 @@ export default async function SpotDetailPage({ params }: PageProps) {
             whatsAppHref={whatsAppShareHref(share)}
           />
         ) : null}
-        {spot.region ? <SpotRegionLabel region={spot.region} /> : null}
+        <SpotRegionLabel region={spot.region} lat={spot.lat} lng={spot.lng} />
         {spot.contributorName ? (
           <p className="mt-2 text-sm text-[var(--sand-muted)]">
             {`${dictionary.addedByPrefix} ${spot.contributorName}`}
@@ -239,19 +239,44 @@ function SpotFaqAnswer({ item }: { item: SpotFaqItem }) {
   );
 }
 
-function SpotRegionLabel({ region }: { region: string }) {
-  const match = matchingRegion(region);
-  if (!match) {
-    return <p className="mt-2 text-[var(--ember)]">{region}</p>;
+function SpotRegionLabel({
+  region,
+  lat,
+  lng,
+}: {
+  region: string | null;
+  lat: number;
+  lng: number;
+}) {
+  const label = region?.trim() ?? "";
+  if (label) {
+    const match = matchingRegion(label);
+    if (!match) {
+      return <p className="mt-2 text-[var(--ember)]">{label}</p>;
+    }
+
+    return (
+      <p className="mt-2">
+        <Link
+          href={regionPath(match.slug)}
+          className="text-[var(--ember)] underline decoration-[var(--line)] underline-offset-4 transition hover:text-[var(--sand)]"
+        >
+          {label}
+        </Link>
+      </p>
+    );
   }
+
+  const fallback = regionForSpot({ region: null, lat, lng });
+  if (!fallback) return null;
 
   return (
     <p className="mt-2">
       <Link
-        href={regionPath(match.slug)}
+        href={regionPath(fallback.slug)}
         className="text-[var(--ember)] underline decoration-[var(--line)] underline-offset-4 transition hover:text-[var(--sand)]"
       >
-        {region}
+        {fallback.name}
       </Link>
     </p>
   );

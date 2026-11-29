@@ -8,7 +8,10 @@ export type E2ESeedSpot = {
   description: string;
   lat: number;
   lng: number;
-  /** Free-text region. The first matching region page lists the spot. Null stays off every page. */
+  /**
+   * Free-text region. A matching label lists the spot. Null no longer hides
+   * a spot whose coordinates fall inside a region box.
+   */
   region: string | null;
   parking?: "yes" | "paid" | "no" | null;
   parkingNote?: string | null;
@@ -18,8 +21,9 @@ export type E2ESeedSpot = {
 
 /**
  * One spot for every public region page, plus the live labels "צפון" and
- * "הרי הגלבוע", and one spot with no amenities and no region.
- * Coordinates sit inside Israel.
+ * "הרי הגלבוע", and one spot with no amenities and no stored region.
+ * Coordinates sit inside Israel. The empty-region spot still appears on
+ * the south page because 31.7, 34.75 is inside that box.
  * None of these rows carry a photo, so spot pages use the shared PNG card.
  */
 const E2E_SEED_SPOT_ROWS: readonly E2ESeedSpot[] = [

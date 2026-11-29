@@ -1,4 +1,5 @@
-import { SUNSET_REGIONS, matchingRegion, regionPath } from "@/lib/regions";
+import { sunsetTime } from "@/lib/geo/sunset";
+import { SUNSET_REGIONS, matchingRegion, regionForSpot, regionPath } from "@/lib/regions";
 import {
   normalizeAccessibility,
   normalizeParking,
@@ -33,7 +34,16 @@ type SpotFaqInput = {
   parkingNote?: string | null;
   accessibility?: string | null;
   accessibilityNote?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 };
+
+/**
+ * Solstice civil dates in Asia/Jerusalem. Noon UTC stays on that calendar
+ * day in Israel, so the FAQ does not follow the request clock.
+ */
+const SUNSET_RANGE_WINTER = new Date(Date.UTC(2026, 11, 21, 12));
+const SUNSET_RANGE_SUMMER = new Date(Date.UTC(2026, 5, 21, 12));
 
 type HebrewPrefix = "ב" | "ל" | "מ";
 
@@ -151,11 +161,11 @@ export function spotFaq(spot: SpotFaqInput): SpotFaqItem[] {
     if (answer) items.push({ question: `מה הנגישות ${at}?`, answer });
   }
 
-  const region = typeof spot.region === "string" ? spot.region.trim() : "";
-  if (region) {
-    const location = locationFaq(name, region);
-    if (location) items.push(location);
-  }
+  const location = locationFaq(spot, name);
+  if (location) items.push(location);
+
+  const sunset = sunsetRangeFaq(name, spot.lat, spot.lng);
+  if (sunset) items.push(sunset);
 
   return items;
 }
@@ -256,19 +266,48 @@ function dedupeSentences(value: string): string {
   return kept.join(" ");
 }
 
-function locationFaq(name: string, region: string): SpotFaqItem | null {
-  const match = matchingRegion(region);
-  const marked = samePlaceName(name, region) ? "" : `האזור שסומן: ${region}.`;
-  if (!match) {
-    return marked ? { question: `איפה נמצאת הנקודה ${name}?`, answer: marked } : null;
+function locationFaq(spot: SpotFaqInput, name: string): SpotFaqItem | null {
+  const regionLabel = typeof spot.region === "string" ? spot.region.trim() : "";
+  const textMatch = matchingRegion(regionLabel);
+  if (textMatch) {
+    const marked = samePlaceName(name, regionLabel) ? "" : `האזור שסומן: ${regionLabel}.`;
+    const page = `הנקודה מופיעה בעמוד האזור ${textMatch.name}.`;
+    return {
+      question: `איפה נמצאת הנקודה ${name}?`,
+      answer: marked ? `${marked} ${page}` : page,
+      regionLink: { href: regionPath(textMatch.slug), name: textMatch.name },
+    };
   }
 
-  const page = `הנקודה מופיעה בעמוד האזור ${match.name}.`;
-  const answer = marked ? `${marked} ${page}` : page;
+  const fallback = regionForSpot({ region: null, lat: spot.lat, lng: spot.lng });
+  if (fallback) {
+    return {
+      question: `איפה נמצאת הנקודה ${name}?`,
+      answer: `הנקודה מופיעה בעמוד האזור ${fallback.name}.`,
+      regionLink: { href: regionPath(fallback.slug), name: fallback.name },
+    };
+  }
+
+  if (!regionLabel || samePlaceName(name, regionLabel)) return null;
   return {
     question: `איפה נמצאת הנקודה ${name}?`,
-    answer,
-    regionLink: { href: regionPath(match.slug), name: match.name },
+    answer: `האזור שסומן: ${regionLabel}.`,
+  };
+}
+
+function sunsetRangeFaq(
+  name: string,
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+): SpotFaqItem | null {
+  if (typeof lat !== "number" || typeof lng !== "number") return null;
+  const winter = sunsetTime(lat, lng, SUNSET_RANGE_WINTER);
+  const summer = sunsetTime(lat, lng, SUNSET_RANGE_SUMMER);
+  if (!winter || !summer) return null;
+  const at = withHebrewPrefix("ב", name);
+  return {
+    question: `מתי השקיעה ${at}?`,
+    answer: `השקיעה ${at} חלה בערך בין ${winter} בדצמבר ל-${summer} ביוני.`,
   };
 }
 
