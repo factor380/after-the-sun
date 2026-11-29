@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
+import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
@@ -36,6 +37,7 @@ export function revalidatePublishedSpots(spot?: PublishedSpotCacheKey) {
   revalidatePath(NORTH_GOLAN_SUNSET_GUIDE.path);
   revalidatePath(WINTER_COAST_SUNSET_GUIDE.path);
   revalidatePath(SHFELA_SOUTH_SUNSET_GUIDE.path);
+  revalidatePath(NEGEV_RAMON_SUNSET_GUIDE.path);
   for (const region of SUNSET_REGIONS) {
     revalidatePageAndSocialImages(regionPath(region.slug));
   }
