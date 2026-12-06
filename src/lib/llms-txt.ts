@@ -2,6 +2,7 @@ import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
+import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { publicRegionPages } from "@/lib/regions";
 import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl, truncateMeta } from "@/lib/seo";
@@ -92,6 +93,11 @@ function pageLinks(): PageLink[] {
       label: NEGEV_RAMON_SUNSET_GUIDE.title,
       path: NEGEV_RAMON_SUNSET_GUIDE.path,
       note: NEGEV_RAMON_SUNSET_GUIDE.description,
+    },
+    {
+      label: TEL_AVIV_SUNSET_GUIDE.title,
+      path: TEL_AVIV_SUNSET_GUIDE.path,
+      note: TEL_AVIV_SUNSET_GUIDE.description,
     },
     {
       label: "Sitemap",

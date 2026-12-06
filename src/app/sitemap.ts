@@ -3,6 +3,7 @@ import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
+import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { REGIONS_INDEX, getRegionBySlug, publicRegionPages, spotMatchesRegion } from "@/lib/regions";
 import { getSiteUrl } from "@/lib/seo";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * UTC midnight on the change day. A clock time on that day was still in the future
  * for part of the day, and `lastModified` uses this value as the floor for region pages.
  */
-const PUBLIC_MARKUP_REVISION = new Date("2026-11-29T00:00:00.000Z");
+const PUBLIC_MARKUP_REVISION = new Date("2026-12-06T00:00:00.000Z");
 /**
  * Region page copy changed on this calendar day.
  * If the change ships on a later calendar day, bump this to that day's UTC midnight.
@@ -158,6 +159,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}${NEGEV_RAMON_SUNSET_GUIDE.path}`,
       lastModified: lastModified(
         new Date(`${NEGEV_RAMON_SUNSET_GUIDE.dateModified}T00:00:00.000Z`),
+      ),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}${TEL_AVIV_SUNSET_GUIDE.path}`,
+      lastModified: lastModified(
+        new Date(`${TEL_AVIV_SUNSET_GUIDE.dateModified}T00:00:00.000Z`),
       ),
       changeFrequency: "monthly",
       priority: 0.7,

@@ -4,6 +4,10 @@ import { JERUSALEM_SUNSET_PLACES } from "../src/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_PLACES } from "../src/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_PLACES } from "../src/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_PLACES } from "../src/lib/guides/shfela-south-sunset";
+import {
+  TEL_AVIV_NEARBY_SPOTS,
+  TEL_AVIV_SUNSET_PLACES,
+} from "../src/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_PLACES } from "../src/lib/guides/winter-coast-sunset";
 import {
   E2E_TEST_ADMIN_COOKIE,
@@ -47,6 +51,8 @@ const GUIDE_SPOT_PATHS = new Set([
   ...WINTER_COAST_SUNSET_PLACES.map((place) => place.path),
   ...SHFELA_SOUTH_SUNSET_PLACES.map((place) => place.path),
   ...NEGEV_RAMON_SUNSET_PLACES.map((place) => place.path),
+  ...TEL_AVIV_SUNSET_PLACES.map((place) => place.path),
+  ...TEL_AVIV_NEARBY_SPOTS.map((place) => place.path),
 ]);
 
 const TINY_JPEG = Buffer.from([

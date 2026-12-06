@@ -3,6 +3,7 @@ import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
+import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { REGIONS_INDEX, SUNSET_REGIONS, regionPath } from "@/lib/regions";
 import { isSpotSlug, spotPublicPath } from "@/lib/spot-slug";
@@ -38,6 +39,7 @@ export function revalidatePublishedSpots(spot?: PublishedSpotCacheKey) {
   revalidatePath(WINTER_COAST_SUNSET_GUIDE.path);
   revalidatePath(SHFELA_SOUTH_SUNSET_GUIDE.path);
   revalidatePath(NEGEV_RAMON_SUNSET_GUIDE.path);
+  revalidatePath(TEL_AVIV_SUNSET_GUIDE.path);
   for (const region of SUNSET_REGIONS) {
     revalidatePageAndSocialImages(regionPath(region.slug));
   }

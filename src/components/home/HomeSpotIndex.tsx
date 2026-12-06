@@ -4,6 +4,7 @@ import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
+import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { dictionary } from "@/lib/i18n/dictionaries";
 import { REGIONS_INDEX, SUNSET_REGIONS, regionPath } from "@/lib/regions";
@@ -40,6 +41,9 @@ export function HomeSpotIndex({ spots }: { spots: SpotSummary[] }) {
           </li>
           <li>
             <Link href={NEGEV_RAMON_SUNSET_GUIDE.path}>מדריך שקיעה בנגב ובמצפה רמון</Link>
+          </li>
+          <li>
+            <Link href={TEL_AVIV_SUNSET_GUIDE.path}>מדריך שקיעה בתל אביב</Link>
           </li>
         </ul>
       </nav>
