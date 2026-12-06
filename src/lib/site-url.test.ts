@@ -61,6 +61,11 @@ describe("legacy production host redirect", () => {
           permanent: true,
         }),
         expect.objectContaining({
+          source: "/seniors",
+          destination: "/",
+          permanent: true,
+        }),
+        expect.objectContaining({
           source: LEGACY_JUDEA_SAMARIA_PATH,
           destination: "/regions",
           permanent: true,
@@ -125,5 +130,49 @@ describe("legacy production host redirect", () => {
     for (const host of PREVIEW_HOSTS) {
       expect(matchHas(requestHost(host), {}, [hostRule], []), host).toBe(false);
     }
+  });
+});
+
+describe("/seniors redirect", () => {
+  it("returns 308 to / for /seniors and a trailing slash, and keeps the query", async () => {
+    const redirects = await nextConfig.redirects!();
+    const rule = redirects.find((entry) => entry.source === "/seniors");
+    expect(rule).toEqual({
+      source: "/seniors",
+      destination: "/",
+      permanent: true,
+    });
+    expect(getRedirectStatus(rule!)).toBe(308);
+    // Default Next config. A trailing slash is stripped before this rule,
+    // and the compiled matcher also accepts `/seniors/`.
+    expect(nextConfig.trailingSlash).toBeFalsy();
+    expect(nextConfig.skipTrailingSlashRedirect).toBeFalsy();
+
+    const matchPath = getPathMatch("/seniors", {
+      strict: true,
+      removeUnnamedParams: true,
+      regexModifier: (regex) => modifyRouteRegex(regex, ["/_next"]),
+    });
+
+    for (const path of ["/seniors", "/seniors/"]) {
+      const params = matchPath(path);
+      expect(params, path).toEqual({});
+      const { parsedDestination } = prepareDestination({
+        appendParamsToQuery: false,
+        destination: "/",
+        params: params as Record<string, string | string[]>,
+        query: { ref: "whatsapp", q: "שקיעה" },
+      });
+      const location = formatUrl({
+        pathname: parsedDestination.pathname,
+        query: parsedDestination.query,
+      });
+      const target = new URL(location, DEFAULT_SITE_URL);
+      expect(target.pathname, path).toBe("/");
+      expect(target.searchParams.get("ref"), path).toBe("whatsapp");
+      expect(target.searchParams.get("q"), path).toBe("שקיעה");
+    }
+
+    expect(matchPath("/seniors/extra")).toBe(false);
   });
 });
