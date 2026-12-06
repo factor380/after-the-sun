@@ -47,6 +47,13 @@ const nextConfig: NextConfig = {
         destination: "/about",
         permanent: true,
       },
+      // Shared link. Next already 308s `/seniors/` to `/seniors` (trailingSlash off)
+      // and the redirect matcher treats a trailing slash as optional.
+      {
+        source: "/seniors",
+        destination: "/",
+        permanent: true,
+      },
       {
         source: LEGACY_JUDEA_SAMARIA_PATH,
         destination: "/regions",
