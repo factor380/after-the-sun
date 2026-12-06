@@ -13,6 +13,7 @@ import { SunsetChip } from "@/components/home/SunsetChip";
 import { useSunsetLabel } from "@/components/home/useSunsetLabel";
 import { useSpotSelection } from "@/components/home/SpotSelectionProvider";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
@@ -279,6 +280,12 @@ export function SpotsDrawer({
             className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
           >
             מדריך שקיעה בנגב ובמצפה רמון
+          </Link>
+          <Link
+            href={GUSH_ETZION_SUNSET_GUIDE.path}
+            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
+          >
+            מדריך שקיעה בגוש עציון
           </Link>
         </div>
 
