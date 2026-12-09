@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
@@ -167,6 +168,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}${TEL_AVIV_SUNSET_GUIDE.path}`,
       lastModified: lastModified(
         new Date(`${TEL_AVIV_SUNSET_GUIDE.dateModified}T00:00:00.000Z`),
+      ),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}${GUSH_ETZION_SUNSET_GUIDE.path}`,
+      lastModified: lastModified(
+        new Date(`${GUSH_ETZION_SUNSET_GUIDE.dateModified}T00:00:00.000Z`),
       ),
       changeFrequency: "monthly",
       priority: 0.7,

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
@@ -69,7 +70,7 @@ describe("buildLlmsTxt", () => {
     const pages = pageSection(text);
     const lines = linkLines(pages);
 
-    expect(lines).toHaveLength(2 + publicRegionPages().length + 7);
+    expect(lines).toHaveLength(2 + publicRegionPages().length + 8);
     expect(SUNSET_REGIONS).toHaveLength(7);
     expect(publicRegionPages()).toHaveLength(SUNSET_REGIONS.length + 1);
     expect(pages).toContain(`](${origin}/regions):`);
@@ -98,6 +99,10 @@ describe("buildLlmsTxt", () => {
     expect(pages).toContain(`](${origin}${TEL_AVIV_SUNSET_GUIDE.path}):`);
     expect(pages).toContain(TEL_AVIV_SUNSET_GUIDE.title);
     expect(pages).toContain(TEL_AVIV_SUNSET_GUIDE.description);
+    expect(pages).toContain(`](${origin}${GUSH_ETZION_SUNSET_GUIDE.path}):`);
+    expect(pages).toContain(GUSH_ETZION_SUNSET_GUIDE.llmsLabel);
+    expect(pages).toContain(GUSH_ETZION_SUNSET_GUIDE.llmsNote);
+    expect(pages).not.toContain(GUSH_ETZION_SUNSET_GUIDE.title);
     expect(pages).toContain(`](${origin}/sitemap.xml):`);
     expect(pages).toContain("המפה הקהילתית של נקודות השקיעה בישראל.");
     expect(pages).toContain("אלה נקודות השקיעה שסומנו בתל אביב–יפו על המפה.");
@@ -299,6 +304,7 @@ describe("canonical domain", () => {
         `${origin}${SHFELA_SOUTH_SUNSET_GUIDE.path}`,
         `${origin}${NEGEV_RAMON_SUNSET_GUIDE.path}`,
         `${origin}${TEL_AVIV_SUNSET_GUIDE.path}`,
+        `${origin}${GUSH_ETZION_SUNSET_GUIDE.path}`,
       ]),
     );
 
