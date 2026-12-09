@@ -7,6 +7,7 @@ import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
+import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { SUNSET_REGIONS, publicRegionPages } from "@/lib/regions";
 import { SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
@@ -69,7 +70,7 @@ describe("buildLlmsTxt", () => {
     const pages = pageSection(text);
     const lines = linkLines(pages);
 
-    expect(lines).toHaveLength(2 + publicRegionPages().length + 7);
+    expect(lines).toHaveLength(2 + publicRegionPages().length + 8);
     expect(SUNSET_REGIONS).toHaveLength(7);
     expect(publicRegionPages()).toHaveLength(SUNSET_REGIONS.length + 1);
     expect(pages).toContain(`](${origin}/regions):`);
@@ -95,6 +96,9 @@ describe("buildLlmsTxt", () => {
     expect(pages).toContain(`](${origin}${NEGEV_RAMON_SUNSET_GUIDE.path}):`);
     expect(pages).toContain(NEGEV_RAMON_SUNSET_GUIDE.title);
     expect(pages).toContain(NEGEV_RAMON_SUNSET_GUIDE.description);
+    expect(pages).toContain(`](${origin}${TEL_AVIV_SUNSET_GUIDE.path}):`);
+    expect(pages).toContain(TEL_AVIV_SUNSET_GUIDE.title);
+    expect(pages).toContain(TEL_AVIV_SUNSET_GUIDE.description);
     expect(pages).toContain(`](${origin}${GUSH_ETZION_SUNSET_GUIDE.path}):`);
     expect(pages).toContain(GUSH_ETZION_SUNSET_GUIDE.llmsLabel);
     expect(pages).toContain(GUSH_ETZION_SUNSET_GUIDE.llmsNote);
@@ -127,7 +131,7 @@ describe("buildLlmsTxt", () => {
     for (const page of publicRegionPages()) {
       const entry = entries.find((item) => item.url === `${origin}${page.path}`);
       expect((entry?.lastModified as Date).toISOString(), page.path).toBe(
-        "2026-11-29T00:00:00.000Z",
+        "2026-12-06T00:00:00.000Z",
       );
     }
     expect(entries.some((entry) => entry.url === `${origin}/regions/judea-samaria`)).toBe(
@@ -299,6 +303,7 @@ describe("canonical domain", () => {
         `${origin}${WINTER_COAST_SUNSET_GUIDE.path}`,
         `${origin}${SHFELA_SOUTH_SUNSET_GUIDE.path}`,
         `${origin}${NEGEV_RAMON_SUNSET_GUIDE.path}`,
+        `${origin}${TEL_AVIV_SUNSET_GUIDE.path}`,
         `${origin}${GUSH_ETZION_SUNSET_GUIDE.path}`,
       ]),
     );
