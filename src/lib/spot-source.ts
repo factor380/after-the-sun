@@ -80,10 +80,50 @@ export function readSpotSource(value: unknown): SpotSourceFields | undefined {
     if (field === undefined) return undefined;
     source[key] = field;
   }
+  if (source.referrer_host && isAuthRedirectHost(source.referrer_host)) {
+    source.referrer_host = null;
+  }
   return hasSourceValue(source) ? source : undefined;
 }
 
-/** Hostname of another site, or null. The path and query are discarded. */
+/**
+ * Sign-in hosts. `accounts.google.com`, a country accounts host such as
+ * `accounts.google.co.il`, and the YouTube cookie bounce `accounts.youtube.com`.
+ * Search hosts (`www.google.com`, `www.google.co.il`) do not match.
+ */
+const GOOGLE_SIGN_IN_HOST =
+  /^accounts\.google\.(?:[a-z]{2}|com(?:\.[a-z]{2})?|co\.[a-z]{2})$/;
+
+/**
+ * Hostname of `NEXT_PUBLIC_SUPABASE_URL`.
+ * Direct property access so the client bundle inlines the public URL.
+ */
+function configuredSupabaseAuthHost(): string | null {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (typeof supabaseUrl !== "string" || supabaseUrl.trim() === "") return null;
+  try {
+    return sanitizeSourceToken(new URL(supabaseUrl).hostname);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when this host is part of the Google sign-in return, not a visit.
+ * The account page starts that navigation, and redirects keep its origin as
+ * `document.referrer`. The project auth host is the other hop.
+ */
+function isAuthRedirectHost(host: string): boolean {
+  if (host === "accounts.youtube.com" || GOOGLE_SIGN_IN_HOST.test(host)) return true;
+  const supabaseHost = configuredSupabaseAuthHost();
+  return supabaseHost !== null && host === supabaseHost;
+}
+
+/**
+ * Hostname of another site, or null. The path and query are discarded.
+ * Google sign-in hosts and this project's Supabase auth host are null.
+ * A search referrer such as www.google.com is kept.
+ */
 export function externalReferrerHost(referrer: string, currentHost: string): string | null {
   if (!referrer) return null;
   let hostname = "";
@@ -96,6 +136,7 @@ export function externalReferrerHost(referrer: string, currentHost: string): str
   if (!host) return null;
   const current = sanitizeSourceToken(currentHost.split(":")[0] ?? "");
   if (current && host === current) return null;
+  if (isAuthRedirectHost(host)) return null;
   return host;
 }
 
