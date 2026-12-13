@@ -13,6 +13,7 @@ import {
   CLOSING_HEADING,
   FAQ_HEADING,
   NEARBY_GUIDES,
+  SAMARIA_SUNSET_BRIEF,
   SAMARIA_SUNSET_FAQS,
   SAMARIA_SUNSET_GUIDE,
   SAMARIA_SUNSET_PLACES,
@@ -145,6 +146,7 @@ export default async function SamariaSunsetGuidePage() {
     ...place,
     image: covers.get(spotIdFromPath(place.path)) ?? null,
   }));
+  const briefCover = covers.get(spotIdFromPath(SAMARIA_SUNSET_BRIEF.path)) ?? null;
 
   return (
     <article className="mx-auto w-full max-w-2xl px-5 pb-20 pt-6 md:pt-10">
@@ -234,6 +236,13 @@ export default async function SamariaSunsetGuidePage() {
         >
           {BRIEF_HEADING}
         </h2>
+        {briefCover ? (
+          <GuideSpotPhoto
+            name={SAMARIA_SUNSET_BRIEF.name}
+            href={SAMARIA_SUNSET_BRIEF.path}
+            url={briefCover}
+          />
+        ) : null}
         <p className="mt-4 leading-relaxed text-[var(--sand-muted)]">
           <GuideText parts={BRIEF_PARAGRAPH} />
         </p>

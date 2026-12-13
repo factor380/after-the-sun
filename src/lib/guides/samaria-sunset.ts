@@ -189,7 +189,7 @@ export const SAMARIA_SUNSET_PLACES: readonly SamariaPlace[] = [
   },
 ];
 
-/** Short mention. Not a Place item in the guide JSON-LD, and not given a cover. */
+/** Short mention. Not a Place item in the guide JSON-LD. The page still shows its cover when one exists. */
 export const SAMARIA_SUNSET_BRIEF = {
   name: "בריכת הצבים",
   path: TURTLES,
