@@ -18,6 +18,7 @@ import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
+import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { SUNSET_REGIONS, regionPath } from "@/lib/regions";
 
@@ -280,6 +281,12 @@ export function SpotsDrawer({
             className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
           >
             מדריך שקיעה בנגב ובמצפה רמון
+          </Link>
+          <Link
+            href={TEL_AVIV_SUNSET_GUIDE.path}
+            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
+          >
+            מדריך שקיעה בתל אביב
           </Link>
           <Link
             href={GUSH_ETZION_SUNSET_GUIDE.path}
