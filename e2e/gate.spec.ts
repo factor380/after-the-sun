@@ -4,6 +4,10 @@ import { GUSH_ETZION_NEARBY, GUSH_ETZION_SUNSET_PLACES } from "../src/lib/guides
 import { JERUSALEM_SUNSET_PLACES } from "../src/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_PLACES } from "../src/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_PLACES } from "../src/lib/guides/north-golan-sunset";
+import {
+  SAMARIA_SUNSET_BRIEF,
+  SAMARIA_SUNSET_PLACES,
+} from "../src/lib/guides/samaria-sunset";
 import { SHFELA_SOUTH_SUNSET_PLACES } from "../src/lib/guides/shfela-south-sunset";
 import {
   TEL_AVIV_NEARBY_SPOTS,
@@ -57,6 +61,8 @@ const GUIDE_SPOT_PATHS = new Set([
   ...TEL_AVIV_NEARBY_SPOTS.map((place) => place.path),
   ...GUSH_ETZION_SUNSET_PLACES.map((place) => place.path),
   ...GUSH_ETZION_NEARBY.map((place) => place.path),
+  ...SAMARIA_SUNSET_PLACES.map((place) => place.path),
+  SAMARIA_SUNSET_BRIEF.path,
 ]);
 
 const TINY_JPEG = Buffer.from([

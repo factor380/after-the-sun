@@ -4,6 +4,7 @@ import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
 import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
+import { SAMARIA_SUNSET_GUIDE } from "@/lib/guides/samaria-sunset";
 import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
 import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
 import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
@@ -48,6 +49,9 @@ export function HomeSpotIndex({ spots }: { spots: SpotSummary[] }) {
           </li>
           <li>
             <Link href={GUSH_ETZION_SUNSET_GUIDE.path}>מדריך שקיעה בגוש עציון</Link>
+          </li>
+          <li>
+            <Link href={SAMARIA_SUNSET_GUIDE.path}>מדריך שקיעה בשומרון</Link>
           </li>
         </ul>
       </nav>
