@@ -4,6 +4,7 @@ import { resolveAdminSpotCover } from "@/lib/admin-cover";
 import { cleanContributorName } from "@/lib/contributor-name";
 import { prisma } from "@/lib/prisma";
 import { isRecordOwner } from "@/lib/spot-ownership";
+import { readSpotSource, type SpotSourceFields } from "@/lib/spot-source";
 import {
   RESERVED_SPOT_SLUGS,
   spotSlugCandidate,
@@ -225,6 +226,10 @@ type SpotInsert = {
   status: string;
   contributorName: string | null;
   clientRequestId: string | null;
+  sourceUtmSource?: string | null;
+  sourceUtmMedium?: string | null;
+  sourceUtmCampaign?: string | null;
+  sourceReferrerHost?: string | null;
   photos?: {
     create: { url: string; uploadedById: string }[];
   };
@@ -280,7 +285,7 @@ export type CreateSpotResult =
  */
 export async function createSpot(
   userId: string,
-  input: CreateSpotInput,
+  input: Omit<CreateSpotInput, "source"> & { source?: SpotSourceFields },
   options?: { consumeRateLimit?: () => boolean; displayName?: string | null },
 ): Promise<CreateSpotResult> {
   assertIsraelCoordinates(input.lat, input.lng);
@@ -306,6 +311,7 @@ export async function createSpot(
   }
 
   const extraPhotoUrls = input.extraPhotoUrls ?? [];
+  const source = readSpotSource(input.source);
 
   try {
     const spot = await insertSpot({
@@ -323,6 +329,10 @@ export async function createSpot(
       status: PUBLISHED_STATUS,
       contributorName,
       clientRequestId: input.clientRequestId ?? null,
+      sourceUtmSource: source?.utm_source ?? null,
+      sourceUtmMedium: source?.utm_medium ?? null,
+      sourceUtmCampaign: source?.utm_campaign ?? null,
+      sourceReferrerHost: source?.referrer_host ?? null,
       ...(extraPhotoUrls.length > 0
         ? {
             photos: {

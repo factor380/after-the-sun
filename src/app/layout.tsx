@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fredoka, Heebo } from "next/font/google";
 import SiteAnalytics from "@/components/SiteAnalytics";
+import SpotSourceCapture from "@/components/SpotSourceCapture";
 import SiteHeader from "@/components/SiteHeader";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { ThemeProvider } from "@/lib/theme/ThemeProvider";
@@ -89,6 +90,7 @@ export default function RootLayout({
           </ThemeProvider>
         </LocaleProvider>
         <SiteAnalytics />
+        <SpotSourceCapture />
       </body>
     </html>
   );

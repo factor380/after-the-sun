@@ -22,6 +22,7 @@ import { SUNSET_REGIONS, matchingRegion, regionPath, unassignedSpotSummaries } f
 import { getSiteUrl } from "../src/lib/seo";
 import { spotFaq } from "../src/lib/spot-faq";
 import { spotSlugFromName } from "../src/lib/spot-slug";
+import { SPOT_SOURCE_STORAGE_KEY } from "../src/lib/spot-source";
 import {
   anchorHrefs,
   decodeHtml,
@@ -997,6 +998,112 @@ function visibleFaqs(html: string): { question: string; answer: string }[] {
   }
   return pairs;
 }
+
+test("a spot created after a UTM landing sends its first-touch source", async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const origin = requireBase(baseURL);
+  const campaign = "hiking-israel-20261209";
+  const context = await browser.newContext({
+    permissions: ["geolocation"],
+    geolocation: { latitude: 32.08, longitude: 34.78 },
+  });
+  await context.addCookies([{ name: E2E_TEST_USER_COOKIE, value: "1", url: origin }]);
+  await context.addInitScript(() => {
+    sessionStorage.setItem("ats-welcome-v2", "1");
+  });
+  const page = await context.newPage();
+  await page.goto(
+    `/?utm_source=Facebook&utm_medium=group&utm_campaign=${campaign}&utm_content=secret&fbclid=click-id`,
+    { waitUntil: "domcontentloaded" },
+  );
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), SPOT_SOURCE_STORAGE_KEY))
+    .toContain(campaign);
+
+  const storedRaw = await page.evaluate(
+    (key) => localStorage.getItem(key),
+    SPOT_SOURCE_STORAGE_KEY,
+  );
+  expect(storedRaw).toContain("facebook");
+  expect(storedRaw).not.toContain("Facebook");
+  expect(storedRaw).not.toContain("secret");
+  expect(storedRaw).not.toContain("fbclid");
+  expect(storedRaw).not.toContain("http");
+
+  await page.goto("/login?next=/spots/new", { waitUntil: "domcontentloaded" });
+  await page.goto("/spots/new", { waitUntil: "domcontentloaded" });
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), SPOT_SOURCE_STORAGE_KEY))
+    .toBe(storedRaw);
+
+  const requestPromise = page.waitForRequest(
+    (outgoing) =>
+      outgoing.method() === "POST" && new URL(outgoing.url()).pathname === "/api/spots",
+  );
+  const responsePromise = page.waitForResponse(
+    (incoming) =>
+      incoming.request().method() === "POST" &&
+      new URL(incoming.url()).pathname === "/api/spots",
+  );
+
+  await expect(page.getByRole("button", { name: "שיתוף נקודה" })).toBeVisible();
+  await page.getByPlaceholder("תצפית נמל יפו").fill("נקודת מקור ראשון");
+  await page.getByRole("button", { name: "השתמשו במיקום שלי" }).click();
+  await expect(page.getByText("המיקום נקבע")).toBeVisible();
+  await page.getByRole("button", { name: "שיתוף נקודה" }).click();
+
+  const [outgoing, incoming] = await Promise.all([requestPromise, responsePromise]);
+  const posted = outgoing.postDataJSON() as {
+    source?: {
+      utm_source?: string;
+      utm_medium?: string;
+      utm_campaign?: string;
+      referrer_host?: string | null;
+    };
+  };
+  expect(posted.source).toEqual({
+    utm_source: "facebook",
+    utm_medium: "group",
+    utm_campaign: campaign,
+    referrer_host: null,
+  });
+
+  expect(incoming.status()).toBe(201);
+  const created = (await incoming.json()) as { id?: string; slug?: string };
+  if (!created.id || !created.slug) throw new Error("create did not return an id");
+  createdSpotId = created.id;
+  const createdBody = JSON.stringify(created);
+  expect(createdBody).not.toContain(campaign);
+  expect(createdBody).not.toContain("source_utm");
+  expect(createdBody).not.toContain("sourceUtm");
+
+  await page.waitForURL(new RegExp(`/spots/${created.slug}$`));
+  const spotHtml = await page.content();
+  expect(spotHtml).not.toContain(campaign);
+  expect(spotHtml).not.toContain("source_utm");
+
+  const list = await request.get("/api/spots");
+  const listBody = await list.text();
+  expect(listBody).not.toContain(campaign);
+  expect(listBody).not.toContain("source_utm");
+
+  const llms = await request.get("/llms.txt");
+  const llmsBody = await llms.text();
+  expect(llmsBody).not.toContain(campaign);
+  expect(llmsBody).not.toContain("source_utm");
+
+  const admin = await browser.newContext();
+  await admin.addCookies([{ name: E2E_TEST_ADMIN_COOKIE, value: "1", url: origin }]);
+  const adminPage = await admin.newPage();
+  await adminPage.goto(`/admin/spots/${created.id}`, { waitUntil: "domcontentloaded" });
+  await expect(adminPage.getByText(`facebook / group / ${campaign}`)).toBeVisible();
+  await admin.close();
+  await context.close();
+});
 
 function requireBase(baseURL: string | undefined): string {
   if (!baseURL) throw new Error("Playwright baseURL is not set");

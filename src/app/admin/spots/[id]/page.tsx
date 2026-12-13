@@ -11,6 +11,7 @@ import {
   normalizeParking,
   readAmenityNote,
 } from "@/lib/spot-amenities";
+import { formatAdminSpotSource } from "@/lib/spot-source";
 import { isSpotStatus } from "@/types/spot";
 import { getSpotForAdmin } from "@/services/spots";
 
@@ -39,6 +40,7 @@ export default async function AdminEditSpotPage({ params }: PageProps) {
 
   const spot = await getSpotForAdmin(id);
   if (!spot) notFound();
+  const sourceLine = formatAdminSpotSource(spot);
 
   return (
     <div className="mx-auto w-full max-w-xl px-5 py-10">
@@ -53,7 +55,18 @@ export default async function AdminEditSpotPage({ params }: PageProps) {
       <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl text-[var(--sand)]">
         {dictionary.adminEditSpotTitle}
       </h1>
-      <p className="mt-2 mb-8 text-[var(--sand-muted)]">{dictionary.adminEditSpotSubtitle}</p>
+      <div className="mt-2 mb-8">
+        <p className="text-[var(--sand-muted)]">{dictionary.adminEditSpotSubtitle}</p>
+        {sourceLine ? (
+          <p className="mt-3 text-sm text-[var(--sand-muted)]">
+            {dictionary.adminSpotSourceLabel}
+            {": "}
+            <span dir="ltr" className="text-[var(--sand)]">
+              {sourceLine}
+            </span>
+          </p>
+        ) : null}
+      </div>
       <AdminSpotForm
         initial={{
           id: spot.id,

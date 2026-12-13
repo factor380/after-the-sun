@@ -106,6 +106,54 @@ describe("createSpotSchema", () => {
     ).toBe(true);
   });
 
+  it("keeps a first-touch source and lowercases it", () => {
+    const parsed = createSpotSchema.safeParse({
+      ...spot,
+      source: {
+        utm_source: " Facebook ",
+        utm_medium: "group",
+        utm_campaign: "hiking-israel-20261209",
+        referrer_host: null,
+        email: "person@example.com",
+      },
+    });
+
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.source).toEqual({
+      utm_source: "facebook",
+      utm_medium: "group",
+      utm_campaign: "hiking-israel-20261209",
+      referrer_host: null,
+    });
+  });
+
+  it("drops an invalid source instead of rejecting the spot", () => {
+    const parsed = createSpotSchema.safeParse({
+      ...spot,
+      source: {
+        utm_source: "facebook",
+        utm_medium: "group post",
+        utm_campaign: "hiking-israel-20261209",
+        referrer_host: "https://google.com/search?q=secret",
+      },
+    });
+
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.source).toBeUndefined();
+
+    const missing = createSpotSchema.safeParse(spot);
+    expect(missing.success).toBe(true);
+    if (!missing.success) return;
+    expect(missing.data.source).toBeUndefined();
+
+    const notAnObject = createSpotSchema.safeParse({ ...spot, source: "facebook" });
+    expect(notAnObject.success).toBe(true);
+    if (!notAnObject.success) return;
+    expect(notAnObject.data.source).toBeUndefined();
+  });
+
   it("lets an edit change only the amenity fields", () => {
     const parsed = updateSpotSchema.safeParse({
       parking: null,
