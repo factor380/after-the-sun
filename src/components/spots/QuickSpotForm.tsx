@@ -34,6 +34,7 @@ import {
   SPOT_PHOTO_INPUT_ACCEPT,
 } from "@/lib/spot-photo";
 import { isSpotSlug, spotPublicPath } from "@/lib/spot-slug";
+import { readSpotSourceForSubmit } from "@/lib/spot-source";
 import { AMENITY_NOTE_MAX, type Accessibility, type Parking } from "@/types/spot";
 
 type ReadyPhoto = { file: File; previewUrl: string };
@@ -315,6 +316,7 @@ export default function QuickSpotForm({ signedIn, displayName }: QuickSpotFormPr
         photoUrl = await uploadPhoto(photo.file);
       }
 
+      const source = signedIn ? readSpotSourceForSubmit() : undefined;
       const payload = {
         name,
         description: description.trim() || undefined,
@@ -328,7 +330,11 @@ export default function QuickSpotForm({ signedIn, displayName }: QuickSpotFormPr
         accessibilityNote: noteOrNull(accessibilityNote),
         website,
         ...(signedIn
-          ? { acceptedGuidelines: true as const, clientRequestId: crypto.randomUUID() }
+          ? {
+              acceptedGuidelines: true as const,
+              clientRequestId: crypto.randomUUID(),
+              ...(source ? { source } : {}),
+            }
           : {
               contributorName: contributorName.trim() || null,
               clientRequestId: crypto.randomUUID(),

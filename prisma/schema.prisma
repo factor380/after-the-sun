@@ -41,6 +41,12 @@ model Spot {
   contributorName String?
   /// One create-submit attempt. Null on spots saved before idempotency keys.
   clientRequestId String?  @map("client_request_id")
+  /// First-touch UTM. Internal. Null when the visitor had none. Not public.
+  sourceUtmSource    String? @map("source_utm_source")
+  sourceUtmMedium    String? @map("source_utm_medium")
+  sourceUtmCampaign  String? @map("source_utm_campaign")
+  /// External hostname only, such as google.com. Never a full URL.
+  sourceReferrerHost String? @map("source_referrer_host")
   createdBy       Profile? @relation(fields: [createdById], references: [id])
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

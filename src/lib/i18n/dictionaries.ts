@@ -80,6 +80,7 @@ type Dict = {
   adminCoverMoved: string;
   adminCoverRemoved: string;
   adminNewCoverLabel: string;
+  adminSpotSourceLabel: string;
   adminBackToSuggestions: string;
   draftSignInHint: string;
   draftRestored: string;
@@ -338,6 +339,7 @@ export const dictionary: Dict = {
   adminCoverMoved: "תמונת השער מסומנת להסרה. במקומה תוצג התמונה הראשונה שנשארת.",
   adminCoverRemoved: "תמונת השער מסומנת להסרה, ולא נשארת תמונה אחרת.",
   adminNewCoverLabel: "החלפת תמונת השער",
+  adminSpotSourceLabel: "מקור",
   adminBackToSuggestions: "הצעות ממתינות",
   draftSignInHint: "בשליחה תתבקשו להתחבר עם Google. הטופס יישמר ותחזרו לכאן.",
   draftRestored: "הטופס שוחזר. אפשר לשלוח עכשיו.",

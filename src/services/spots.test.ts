@@ -190,6 +190,50 @@ describe("createSpot idempotent replay", () => {
     );
   });
 
+  it("stores a first-touch source and writes nulls when it is missing", async () => {
+    const spot = storedSpot();
+    findUnique.mockResolvedValue(null);
+    create.mockResolvedValue(spot);
+
+    await createSpot(
+      USER_ID,
+      {
+        ...input,
+        source: {
+          utm_source: "facebook",
+          utm_medium: "group",
+          utm_campaign: "hiking-israel-20261209",
+          referrer_host: null,
+        },
+      },
+      { consumeRateLimit: () => true },
+    );
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          sourceUtmSource: "facebook",
+          sourceUtmMedium: "group",
+          sourceUtmCampaign: "hiking-israel-20261209",
+          sourceReferrerHost: null,
+        }),
+      }),
+    );
+
+    create.mockClear();
+    await createSpot(USER_ID, input, { consumeRateLimit: () => true });
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          sourceUtmSource: null,
+          sourceUtmMedium: null,
+          sourceUtmCampaign: null,
+          sourceReferrerHost: null,
+        }),
+      }),
+    );
+  });
+
   it("stores parking and accessibility on a new spot", async () => {
     const spot = storedSpot();
     findUnique.mockResolvedValue(null);

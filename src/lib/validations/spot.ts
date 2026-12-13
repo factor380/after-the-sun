@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isWithinIsraelBounds } from "@/lib/geo/israel";
 import { cleanAmenityNote } from "@/lib/spot-amenities";
+import { readSpotSource } from "@/lib/spot-source";
 import {
   isSpotPhotoStorageUrl,
   isSuggestionPhotoUrl,
@@ -74,6 +75,11 @@ export const createSpotSchema = spotFields
     clientRequestId: z.uuid().optional(),
     /** The fast add form may omit the write-up. Edit still sends one. */
     description: z.string().trim().max(1000).optional(),
+    /**
+     * First-touch attribution. Missing and invalid values are dropped.
+     * They never fail the spot.
+     */
+    source: z.unknown().optional(),
   })
   .superRefine((data, ctx) => {
     const cover = data.photoUrl ?? null;
@@ -85,7 +91,11 @@ export const createSpotSchema = spotFields
         message: "Duplicate photo",
       });
     }
-  });
+  })
+  .transform((data) => ({
+    ...data,
+    source: readSpotSource(data.source),
+  }));
 
 export const updateSpotSchema = spotFields
   .omit({ acceptedGuidelines: true, extraPhotoUrls: true })
