@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildLlmsTxt } from "@/lib/llms-txt";
 import { spotJsonLd } from "@/lib/seo";
 import { toPublicSpot } from "@/lib/public-spot";
@@ -182,6 +182,129 @@ describe("referrer fallback", () => {
         now: NOW,
       }),
     ).toBeNull();
+  });
+});
+
+describe("auth redirect referrers", () => {
+  const PROJECT_AUTH = "https://project-ref.supabase.co";
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function landing(referrer: string) {
+    return {
+      search: "",
+      referrer,
+      currentHost: "after-the-sun.com",
+      now: NOW,
+    };
+  }
+
+  it("does not record Google sign-in hosts or the project Supabase auth host", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PROJECT_AUTH);
+    const ignored = [
+      "https://accounts.google.com/o/oauth2/v2/auth?client_id=secret",
+      "https://accounts.google.co.il/accounts/SetSID?sidt=secret",
+      "https://accounts.google.de/o/oauth2/v2/auth",
+      "https://accounts.google.co.uk/o/oauth2/v2/auth",
+      "https://accounts.google.com.au/o/oauth2/v2/auth",
+      "https://accounts.youtube.com/accounts/SetSID?sidt=secret",
+      "https://project-ref.supabase.co/auth/v1/callback?code=secret",
+    ];
+
+    for (const referrer of ignored) {
+      expect(externalReferrerHost(referrer, "after-the-sun.com")).toBeNull();
+      expect(nextStoredSource(null, landing(referrer))).toBeNull();
+    }
+
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    expect(
+      externalReferrerHost("http://127.0.0.1:54321/auth/v1/callback?code=secret", "localhost"),
+    ).toBeNull();
+
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PROJECT_AUTH);
+    const memory = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        memory.set(key, value);
+      },
+    };
+    captureFirstTouchSource({ storage, ...landing("https://accounts.google.com/") });
+    captureFirstTouchSource({
+      storage,
+      ...landing("https://project-ref.supabase.co/auth/v1/callback?code=secret"),
+    });
+    expect(storage.getItem(SPOT_SOURCE_STORAGE_KEY)).toBeNull();
+    expect(JSON.stringify([...memory.values()])).not.toContain("secret");
+    expect(JSON.stringify([...memory.values()])).not.toContain("client_id");
+  });
+
+  it("keeps a Google search referrer, including www.google.com", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PROJECT_AUTH);
+    const kept = [
+      ["https://www.google.com/search?q=%D7%A9%D7%A7%D7%99%D7%A2%D7%94", "www.google.com"],
+      ["https://www.google.co.il/search?q=sunset", "www.google.co.il"],
+      ["https://google.com/search?q=sunset", "google.com"],
+      ["https://mail.google.com/mail/u/0/", "mail.google.com"],
+      ["https://other.supabase.co/auth/v1/callback", "other.supabase.co"],
+    ] as const;
+
+    for (const [referrer, host] of kept) {
+      expect(externalReferrerHost(referrer, "after-the-sun.com")).toBe(host);
+      expect(nextStoredSource(null, landing(referrer))).toEqual({
+        utm_source: null,
+        utm_medium: null,
+        utm_campaign: null,
+        referrer_host: host,
+        ts: NOW,
+      });
+    }
+  });
+
+  it("keeps UTM tags from a landing whose referrer is the sign-in return", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PROJECT_AUTH);
+    expect(
+      nextStoredSource(null, {
+        search: "?utm_source=newsletter&utm_medium=email&utm_campaign=dec",
+        referrer: "https://accounts.google.com/",
+        currentHost: "after-the-sun.com",
+        now: NOW,
+      }),
+    ).toEqual({
+      utm_source: "newsletter",
+      utm_medium: "email",
+      utm_campaign: "dec",
+      referrer_host: null,
+      ts: NOW,
+    });
+  });
+
+  it("does not accept an auth host on create, and still accepts www.google.com", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PROJECT_AUTH);
+    expect(readSpotSource({ referrer_host: "accounts.google.com" })).toBeUndefined();
+    expect(readSpotSource({ referrer_host: "accounts.youtube.com" })).toBeUndefined();
+    expect(readSpotSource({ referrer_host: "project-ref.supabase.co" })).toBeUndefined();
+    expect(
+      readSpotSource({
+        utm_source: "newsletter",
+        utm_medium: "email",
+        utm_campaign: "dec",
+        referrer_host: "accounts.google.com",
+      }),
+    ).toEqual({
+      utm_source: "newsletter",
+      utm_medium: "email",
+      utm_campaign: "dec",
+      referrer_host: null,
+    });
+    expect(readSpotSource({ referrer_host: "www.google.com" })).toEqual({
+      utm_source: null,
+      utm_medium: null,
+      utm_campaign: null,
+      referrer_host: "www.google.com",
+    });
   });
 });
 
