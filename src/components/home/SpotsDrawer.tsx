@@ -6,21 +6,23 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { DRAWER_GUIDES } from "@/components/home/drawer-guides";
+import {
+  DRAWER_PANEL_ID,
+  DRAWER_TAB_ID,
+  DRAWER_TABS,
+  drawerPanelClass,
+  drawerTabFromKey,
+  type DrawerTab,
+} from "@/components/home/drawer-tabs";
 import { SunsetChip } from "@/components/home/SunsetChip";
 import { useSunsetLabel } from "@/components/home/useSunsetLabel";
 import { useSpotSelection } from "@/components/home/SpotSelectionProvider";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
-import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
-import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
-import { NORTH_GOLAN_SUNSET_GUIDE } from "@/lib/guides/north-golan-sunset";
-import { SAMARIA_SUNSET_GUIDE } from "@/lib/guides/samaria-sunset";
-import { SHFELA_SOUTH_SUNSET_GUIDE } from "@/lib/guides/shfela-south-sunset";
-import { TEL_AVIV_SUNSET_GUIDE } from "@/lib/guides/tel-aviv-sunset";
-import { WINTER_COAST_SUNSET_GUIDE } from "@/lib/guides/winter-coast-sunset";
 import { SUNSET_REGIONS, regionPath } from "@/lib/regions";
 
 type SpotsDrawerProps = {
@@ -36,6 +38,12 @@ const HIDDEN_HEIGHT_PX = 52;
 const COLLAPSED_RATIO = 0.28;
 const EXPANDED_RATIO = 0.85;
 const DRAG_THRESHOLD_PX = 8;
+
+const GUIDE_LINK_CLASS =
+  "block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ember)]";
+
+const TAB_BUTTON_CLASS =
+  "min-h-11 flex-1 px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ember)]";
 
 const SNAP_HEIGHT_CLASS: Record<DrawerSnap, string> = {
   hidden: "h-[52px] max-h-[52px]",
@@ -99,6 +107,11 @@ export function SpotsDrawer({
 }: SpotsDrawerProps) {
   const { t } = useLocale();
   const sunset = useSunsetLabel();
+  const [panel, setPanel] = useState<DrawerTab>("spots");
+  const tabRefs = useRef<Record<DrawerTab, HTMLButtonElement | null>>({
+    spots: null,
+    guides: null,
+  });
   const [snap, setSnap] = useState<DrawerSnap>("collapsed");
   const [dragHeightPx, setDragHeightPx] = useState<number | null>(null);
   const dragRef = useRef<{
@@ -181,6 +194,23 @@ export function SpotsDrawer({
     finishDrag();
   }, [finishDrag]);
 
+  const focusTab = useCallback((tab: DrawerTab) => {
+    queueMicrotask(() => {
+      tabRefs.current[tab]?.focus();
+    });
+  }, []);
+
+  const handleTabListKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      const next = drawerTabFromKey(panel, event.key);
+      if (!next) return;
+      event.preventDefault();
+      if (next !== panel) setPanel(next);
+      focusTab(next);
+    },
+    [focusTab, panel],
+  );
+
   const isDragging = dragHeightPx !== null;
   const isHidden = snap === "hidden" && !isDragging;
   // Switching between the floating chip and the in-header time waits for
@@ -252,81 +282,90 @@ export function SpotsDrawer({
           {heading}
         </h2>
 
-        <div className="mb-3 flex shrink-0 flex-col gap-2">
-          <Link
-            href={JERUSALEM_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בירושלים
-          </Link>
-          <Link
-            href={NORTH_GOLAN_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בצפון ובגולן
-          </Link>
-          <Link
-            href={WINTER_COAST_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעות חורף על הים
-          </Link>
-          <Link
-            href={SHFELA_SOUTH_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בדרום ובשפלה
-          </Link>
-          <Link
-            href={NEGEV_RAMON_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בנגב ובמצפה רמון
-          </Link>
-          <Link
-            href={TEL_AVIV_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בתל אביב
-          </Link>
-          <Link
-            href={GUSH_ETZION_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בגוש עציון
-          </Link>
-          <Link
-            href={SAMARIA_SUNSET_GUIDE.path}
-            className="block text-sm font-medium text-[var(--ember)] underline-offset-4 hover:underline"
-          >
-            מדריך שקיעה בשומרון
-          </Link>
+        <div
+          role="tablist"
+          aria-label="תוכן המגירה"
+          aria-orientation="horizontal"
+          className="mb-3 flex shrink-0 border border-[var(--line)] lg:hidden"
+          onKeyDown={handleTabListKeyDown}
+        >
+          {DRAWER_TABS.map((tab) => {
+            const selected = panel === tab;
+            return (
+              <button
+                key={tab}
+                ref={(node) => {
+                  tabRefs.current[tab] = node;
+                }}
+                type="button"
+                role="tab"
+                id={DRAWER_TAB_ID[tab]}
+                aria-selected={selected}
+                aria-controls={DRAWER_PANEL_ID[tab]}
+                tabIndex={selected ? 0 : -1}
+                className={`${TAB_BUTTON_CLASS} ${
+                  selected
+                    ? "bg-[var(--ember)] text-white"
+                    : "text-[var(--sand-muted)] hover:bg-[var(--dusk-mid)] hover:text-[var(--sand)]"
+                }`}
+                onClick={() => setPanel(tab)}
+              >
+                {tab === "spots" ? t("spots") : "מדריכים"}
+              </button>
+            );
+          })}
         </div>
 
-        <nav
-          aria-label="נקודות שקיעה לפי אזור"
-          className="mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+        <div
+          role="tabpanel"
+          id={DRAWER_PANEL_ID.guides}
+          aria-labelledby={DRAWER_TAB_ID.guides}
+          className={`${drawerPanelClass(panel === "guides")} min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain lg:mb-3 lg:shrink-0 lg:flex-none lg:overflow-visible ${
+            panel === "guides" ? "max-lg:flex-1" : ""
+          }`}
         >
-          <span className="text-[var(--sand-muted)]">לפי אזור</span>
-          {SUNSET_REGIONS.map((region) => (
-            <Link
-              key={region.slug}
-              href={regionPath(region.slug)}
-              className="text-[var(--ember)] underline-offset-2 hover:underline"
-            >
-              {region.name}
-            </Link>
-          ))}
-        </nav>
+          <ul className="flex flex-col gap-2">
+            {DRAWER_GUIDES.map((guide) => (
+              <li key={guide.href}>
+                <Link href={guide.href} className={GUIDE_LINK_CLASS}>
+                  {guide.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        {setupNeeded && setupNotice ? (
-          <div className="mb-3 shrink-0 border border-[var(--ember)]/40 bg-[var(--dusk-mid)]/60 p-3 text-sm text-[var(--sand-muted)] lg:mb-4">
-            {setupNotice}
+        <div
+          role="tabpanel"
+          id={DRAWER_PANEL_ID.spots}
+          aria-labelledby={DRAWER_TAB_ID.spots}
+          className={`${drawerPanelClass(panel === "spots")} min-h-0 flex-1 flex-col overflow-hidden`}
+        >
+          <nav
+            aria-label="נקודות שקיעה לפי אזור"
+            className="mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+          >
+            <span className="text-[var(--sand-muted)]">לפי אזור</span>
+            {SUNSET_REGIONS.map((region) => (
+              <Link
+                key={region.slug}
+                href={regionPath(region.slug)}
+                className="text-[var(--ember)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ember)]"
+              >
+                {region.name}
+              </Link>
+            ))}
+          </nav>
+
+          {setupNeeded && setupNotice ? (
+            <div className="mb-3 shrink-0 border border-[var(--ember)]/40 bg-[var(--dusk-mid)]/60 p-3 text-sm text-[var(--sand-muted)] lg:mb-4">
+              {setupNotice}
+            </div>
+          ) : null}
+
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {children}
           </div>
-        ) : null}
-
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {children}
         </div>
       </div>
     </div>
