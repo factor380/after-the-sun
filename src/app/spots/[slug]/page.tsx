@@ -27,6 +27,7 @@ import {
   spotPageDescription,
   spotPageTitle,
 } from "@/lib/seo";
+import { guidesForSpot, type SpotGuideLink } from "@/lib/guides/spot-guides";
 import { faqAnswerSegments, spotFaq, type SpotFaqItem } from "@/lib/spot-faq";
 import { buildSpotShare, whatsAppShareHref } from "@/lib/spot-share";
 import { spotPublicPath } from "@/lib/spot-slug";
@@ -103,6 +104,7 @@ export default async function SpotDetailPage({ params }: PageProps) {
 
   const sunset = sunsetTime(spot.lat, spot.lng);
   const faqs = spotFaq(spot);
+  const areaGuides = guidesForSpot(spot);
   const share = buildSpotShare({ slug: spot.slug, name: spot.name });
   const canonicalUrl = absoluteUrl(spotPublicPath(spot.slug));
 
@@ -178,6 +180,7 @@ export default async function SpotDetailPage({ params }: PageProps) {
         ) : null}
         <SpotAmenityNotes spot={spot} />
         {faqs.length > 0 ? <SpotFaq items={faqs} /> : null}
+        <SpotAreaGuides guides={areaGuides} />
 
         <SpotLocationMapClient lat={spot.lat} lng={spot.lng} name={spot.name} />
 
@@ -192,6 +195,37 @@ export default async function SpotDetailPage({ params }: PageProps) {
         />
       </div>
     </article>
+  );
+}
+
+function SpotAreaGuides({ guides }: { guides: SpotGuideLink[] }) {
+  if (guides.length === 0) return null;
+
+  return (
+    <section
+      dir="rtl"
+      className="mt-8 border-t border-[var(--line)] pt-6"
+      aria-labelledby="spot-area-guides-heading"
+    >
+      <h2
+        id="spot-area-guides-heading"
+        className="font-[family-name:var(--font-display)] text-2xl text-[var(--sand)]"
+      >
+        מדריכי שקיעה באזור
+      </h2>
+      <ul className="mt-4 space-y-3">
+        {guides.map((guide) => (
+          <li key={guide.href}>
+            <Link
+              href={guide.href}
+              className="text-[var(--sand)] underline decoration-[var(--line)] underline-offset-4 transition hover:text-[var(--ember)]"
+            >
+              {guide.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -160,6 +160,12 @@ test("public pages, sitemap, robots, and llms.txt", async ({ request, baseURL })
   const spotHtml = htmlByPath.get(`/spots/${SEEDED_SPOT.slug}`) ?? "";
   expect(home).toContain(SEEDED_SPOT.name);
   expect(headingText(spotHtml)).toContain(SEEDED_SPOT.name);
+  expect(spotHtml).toContain('href="/guides/tel-aviv-sunset"');
+  expect(spotHtml).toContain('href="/guides/winter-coast-sunset"');
+  const noFaqHtml = await (
+    await request.get(`/spots/${NO_FAQ_SPOT.slug}`, { maxRedirects: 0 })
+  ).text();
+  expect(noFaqHtml).toContain("/guides/shfela-south-sunset");
 
   const attractions = jsonLdBlocks(spotHtml).flatMap((block) =>
     findTypedNodes(block, "TouristAttraction"),
