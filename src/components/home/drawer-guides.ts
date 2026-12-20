@@ -1,3 +1,4 @@
+import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
@@ -17,4 +18,5 @@ export const DRAWER_GUIDES = [
   { href: TEL_AVIV_SUNSET_GUIDE.path, label: "מדריך שקיעה בתל אביב" },
   { href: GUSH_ETZION_SUNSET_GUIDE.path, label: "מדריך שקיעה בגוש עציון" },
   { href: SAMARIA_SUNSET_GUIDE.path, label: "מדריך שקיעה בשומרון" },
+  { href: GALILEE_WINTER_SUNSET_GUIDE.path, label: "מדריך שקיעות חורף בגליל" },
 ] as const;

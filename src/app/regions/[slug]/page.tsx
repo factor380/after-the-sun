@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { SpotLinkList } from "@/components/spots/SpotLinkList";
 import { T } from "@/components/T";
+import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
@@ -154,6 +155,7 @@ export default async function RegionPage({ params }: PageProps) {
         TEL_AVIV_SUNSET_GUIDE,
         GUSH_ETZION_SUNSET_GUIDE,
         SAMARIA_SUNSET_GUIDE,
+        GALILEE_WINTER_SUNSET_GUIDE,
       ]
         .filter((guide) => listedRegionSlugs(guide).includes(region.slug))
         .map((guide) => (

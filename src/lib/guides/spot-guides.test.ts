@@ -7,6 +7,7 @@ const JERUSALEM = "/guides/jerusalem-sunset";
 const GUSH = "/guides/gush-etzion-sunset";
 const SAMARIA = "/guides/samaria-sunset";
 const NORTH = "/guides/north-golan-sunset";
+const GALILEE = "/guides/galilee-winter-sunset";
 const NEGEV = "/guides/negev-ramon-sunset";
 const SHFELA = "/guides/shfela-south-sunset";
 const WINTER = "/guides/winter-coast-sunset";
@@ -26,6 +27,10 @@ describe("guidesForSpot", () => {
     expect(hrefs("sde-boker")).toEqual([NEGEV, SHFELA]);
     expect(hrefs("tatzpit-mitzpe-ramon")).toEqual([NEGEV]);
     expect(hrefs("hof-achziv")).toEqual([NORTH, WINTER]);
+    expect(hrefs("mitzpor-gai")).toEqual([NORTH, GALILEE]);
+    expect(hrefs("kibotz-ailon")).toEqual([GALILEE]);
+    expect(hrefs("akko")).toEqual([GALILEE]);
+    expect(hrefs("mitzpe-haruvim")).toEqual([GALILEE]);
     expect(hrefs("ha-hermon", { region: "חרמון" })).toEqual([NORTH]);
     expect(hrefs("har-gilo")).toEqual([GUSH]);
     expect(hrefs("breichat-ha-tzavim")).toEqual([SAMARIA]);
@@ -60,6 +65,8 @@ describe("guidesForSpot", () => {
       { slug: "sde-boker" },
       { slug: "tatzpit-mitzpe-ramon" },
       { slug: "hof-achziv" },
+      { slug: "mitzpor-gai" },
+      { slug: "kibotz-ailon" },
       { slug: "ha-hermon", region: "חרמון" },
       { slug: "har-gilo" },
       { slug: "breichat-ha-tzavim" },

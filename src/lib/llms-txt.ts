@@ -1,3 +1,4 @@
+import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
@@ -110,6 +111,11 @@ function pageLinks(): PageLink[] {
       label: SAMARIA_SUNSET_GUIDE.title,
       path: SAMARIA_SUNSET_GUIDE.path,
       note: SAMARIA_SUNSET_GUIDE.description,
+    },
+    {
+      label: GALILEE_WINTER_SUNSET_GUIDE.title,
+      path: GALILEE_WINTER_SUNSET_GUIDE.path,
+      note: GALILEE_WINTER_SUNSET_GUIDE.description,
     },
     {
       label: "Sitemap",
