@@ -152,6 +152,14 @@ export const NEGEV_RAMON_SUNSET_PLACES: readonly NegevPlace[] = [
 
 export const MORE_NEGEV_HEADING = "עוד תצפיות בנגב";
 
+/** Short mentions with spot links. Not full chapters or Place items. */
+export const NEGEV_RAMON_MORE_SPOTS = [
+  { name: "תצפית בערד ברובע האמנים", path: ARAD },
+  { name: "כפר סטודנטים בדימונה", path: DIMONA },
+  { name: "יער יתיר", path: YATIR },
+  { name: "גבעת אברהם הנקין", path: HANKIN },
+] as const;
+
 export const MORE_NEGEV_PARAGRAPHS: readonly (readonly CopyPart[])[] = [
   [
     "אם אתם ממשיכים בנגב, יש במפה עוד כמה נקודות שכבר מופיעות במדריך השפלה והדרום.",
