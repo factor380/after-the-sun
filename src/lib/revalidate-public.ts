@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
 import { NEGEV_RAMON_SUNSET_GUIDE } from "@/lib/guides/negev-ramon-sunset";
@@ -44,6 +45,7 @@ export function revalidatePublishedSpots(spot?: PublishedSpotCacheKey) {
   revalidatePath(TEL_AVIV_SUNSET_GUIDE.path);
   revalidatePath(GUSH_ETZION_SUNSET_GUIDE.path);
   revalidatePath(SAMARIA_SUNSET_GUIDE.path);
+  revalidatePath(GALILEE_WINTER_SUNSET_GUIDE.path);
   for (const region of SUNSET_REGIONS) {
     revalidatePageAndSocialImages(regionPath(region.slug));
   }
