@@ -179,10 +179,10 @@ test("public pages, sitemap, robots, and llms.txt", async ({ request, baseURL })
   ).text();
   expect(noFaqHtml).toContain("/guides/shfela-south-sunset");
   expect(documentTitle(noFaqHtml)).toBe(
-    `${NO_FAQ_SPOT.name} — שקיעה בהדרום והשפלה | After the Sun`,
+    `${NO_FAQ_SPOT.name} — שקיעה בדרום והשפלה | After the Sun`,
   );
   expect(metaContents(noFaqHtml, "name", "description")[0]).toBe(
-    `${NO_FAQ_SPOT.name}: נקודת שקיעה בהדרום והשפלה. ${NO_FAQ_SPOT.description}`,
+    `${NO_FAQ_SPOT.name}: נקודת שקיעה בדרום והשפלה. ${NO_FAQ_SPOT.description}`,
   );
   expect(headingText(noFaqHtml)).toContain(NO_FAQ_SPOT.name);
 

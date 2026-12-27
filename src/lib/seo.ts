@@ -93,8 +93,18 @@ export function guideSearchTitle(guide: {
 }
 
 /**
+ * After the prefix ב, a fallback name that starts with the definite article
+ * ה drops that article: "הדרום והשפלה" becomes "דרום והשפלה".
+ * Stored spot labels are left as written.
+ */
+export function snippetRegionAfterBet(regionName: string): string {
+  return regionName.startsWith("ה") ? regionName.slice(1) : regionName;
+}
+
+/**
  * Region text for a spot snippet. A stored label is used as written.
- * An empty label falls back to the coordinate region name.
+ * An empty label falls back to the coordinate region name, with a leading
+ * definite article removed so the ב prefix stays grammatical.
  */
 export function spotSearchRegionLabel(spot: {
   region: string | null;
@@ -103,7 +113,8 @@ export function spotSearchRegionLabel(spot: {
 }): string | null {
   const stored = spot.region?.replace(/\s+/g, " ").trim() ?? "";
   if (stored) return stored;
-  return regionForSpot({ region: null, lat: spot.lat, lng: spot.lng })?.name ?? null;
+  const fallback = regionForSpot({ region: null, lat: spot.lat, lng: spot.lng })?.name;
+  return fallback ? snippetRegionAfterBet(fallback) : null;
 }
 
 /** Absolute URL of the home page Open Graph card. */

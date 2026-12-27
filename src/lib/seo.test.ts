@@ -7,6 +7,7 @@ import { generateMetadata as editSpotMetadata } from "@/app/spots/[slug]/edit/pa
 import { metadata as mineMetadata } from "@/app/spots/mine/page";
 import { metadata as newSpotMetadata } from "@/app/spots/new/page";
 import { dictionary } from "@/lib/i18n/dictionaries";
+import { SUNSET_REGIONS, regionForSpot } from "@/lib/regions";
 import {
   ABOUT_PAGE_TITLE,
   DEFAULT_OG_ALT,
@@ -15,15 +16,16 @@ import {
   SITE_TAGLINE,
   aboutPageJsonLd,
   absoluteUrl,
+  capSpotSearchDescription,
   defaultOgImage,
   getSiteUrl,
   guideArticleJsonLd,
+  guideSearchTitle,
   jsonLdString,
   pageSocialMetadata,
   regionPageJsonLd,
   regionsIndexJsonLd,
-  capSpotSearchDescription,
-  guideSearchTitle,
+  snippetRegionAfterBet,
   spotCoverImage,
   spotJsonLd,
   spotPageDescription,
@@ -143,6 +145,70 @@ describe("spot search snippets", () => {
     );
     expect(spotPageDescription(unlabeled)).toContain("נקודת שקיעה בירושלים.");
     expect(spotPageTitle("חוף אמת המים", "קיסריה")).toBe("חוף אמת המים — שקיעה בקיסריה");
+  });
+
+  it("drops a leading definite article on coordinate fallback names only", () => {
+    const fallbackPoints = [
+      { slug: "tel-aviv", lat: 32.08, lng: 34.78, snippet: "תל אביב–יפו" },
+      { slug: "jerusalem", lat: 31.77, lng: 35.21, snippet: "ירושלים" },
+      { slug: "haifa-north", lat: 32.83, lng: 34.97, snippet: "חיפה והצפון" },
+      { slug: "south-shfela", lat: 31.7, lng: 34.75, snippet: "דרום והשפלה" },
+      { slug: "judea", lat: 31.65, lng: 35.12, snippet: "יהודה" },
+      { slug: "samaria", lat: 32.1, lng: 35.17, snippet: "שומרון ובנימין" },
+      { slug: "sharon-coast", lat: 32.33, lng: 34.85, snippet: "שרון והחוף" },
+    ] as const;
+
+    expect(SUNSET_REGIONS).toHaveLength(fallbackPoints.length);
+
+    for (const point of fallbackPoints) {
+      const unlabeled = {
+        name: "נקודה בלי אזור",
+        description: "",
+        region: null,
+        lat: point.lat,
+        lng: point.lng,
+        parking: null,
+        accessibility: null,
+      };
+      const fallback = regionForSpot({
+        region: null,
+        lat: point.lat,
+        lng: point.lng,
+      });
+
+      expect(fallback?.slug, point.slug).toBe(point.slug);
+      expect(snippetRegionAfterBet(fallback?.name ?? ""), point.slug).toBe(point.snippet);
+      expect(spotSearchRegionLabel(unlabeled), point.slug).toBe(point.snippet);
+      expect(
+        spotPageTitle(unlabeled.name, spotSearchRegionLabel(unlabeled)),
+        point.slug,
+      ).toBe(`נקודה בלי אזור — שקיעה ב${point.snippet}`);
+      expect(spotPageDescription(unlabeled), point.slug).toBe(
+        `נקודה בלי אזור: נקודת שקיעה ב${point.snippet}.`,
+      );
+    }
+
+    expect(snippetRegionAfterBet("הדרום והשפלה")).toBe("דרום והשפלה");
+    expect(snippetRegionAfterBet("השרון והחוף")).toBe("שרון והחוף");
+    expect(
+      spotPageTitle("מצפה חרובים", "הרי הגלבוע"),
+    ).toBe("מצפה חרובים — שקיעה בהרי הגלבוע");
+    expect(
+      spotPageDescription({
+        name: "מצפה חרובים",
+        description: "",
+        region: "הרי הגלבוע",
+        lat: 32.55,
+        lng: 35.44,
+      }),
+    ).toBe("מצפה חרובים: נקודת שקיעה בהרי הגלבוע.");
+    expect(
+      spotSearchRegionLabel({
+        region: "השרון והחוף",
+        lat: 32.33,
+        lng: 34.85,
+      }),
+    ).toBe("השרון והחוף");
   });
 
   it("stops after the facts when the contributor description is empty", () => {
