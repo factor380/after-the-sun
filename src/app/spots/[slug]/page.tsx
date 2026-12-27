@@ -26,6 +26,7 @@ import {
   spotJsonLd,
   spotPageDescription,
   spotPageTitle,
+  spotSearchRegionLabel,
 } from "@/lib/seo";
 import { guidesForSpot, type SpotGuideLink } from "@/lib/guides/spot-guides";
 import { faqAnswerSegments, spotFaq, type SpotFaqItem } from "@/lib/spot-faq";
@@ -66,8 +67,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "הנקודה לא נמצאה", robots: noIndexRobots };
   }
 
-  const title = spotPageTitle(spot.name, spot.region);
-  const description = spotPageDescription(spot.description, spot.region);
+  const title = spotPageTitle(spot.name, spotSearchRegionLabel(spot));
+  const description = spotPageDescription(spot);
   const brandedTitle = `${title} | ${SITE_NAME}`;
   const path = spotPublicPath(spot.slug);
   const shareImage = spotCoverImage(spot);

@@ -32,7 +32,7 @@ describe("winter coast sunset guide", () => {
       "שקיעות חורף על הים: איפה לראות שקיעה בחוף הים בחורף",
     );
     expect(WINTER_COAST_SUNSET_GUIDE.description).toBe(
-      "מחפשים שקיעה בחוף הים בחורף? חופים וטיילות מיפו עד אכזיב, עם שעת שקיעה מוקדמת, קישורים לנקודות ומידע על חניה ונגישות.",
+      "איפה לראות שקיעה בחוף הים בחורף? נמל יפו, חוף הילטון, טיילת המצוק בנתניה ועוד חופים וטיילות עד אכזיב, עם שעת שקיעה, חניה ונגישות.",
     );
     expect(WINTER_COAST_SUNSET_GUIDE.description.length).toBeLessThanOrEqual(160);
     expect(WINTER_COAST_SUNSET_GUIDE.regionPath).toBe("/regions/tel-aviv");

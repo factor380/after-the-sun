@@ -65,8 +65,11 @@ describe("negev ramon sunset guide", () => {
       "איפה לראות שקיעה במדבר הנגב ובמצפה רמון: מתצפית הר גמל עד שדה בוקר",
     );
     expect(NEGEV_RAMON_SUNSET_GUIDE.title.startsWith("טיוטה")).toBe(false);
+    expect(NEGEV_RAMON_SUNSET_GUIDE.seoTitle).toBe(
+      "שקיעה במדבר ובמצפה רמון: הר גמל ושדה בוקר",
+    );
     expect(NEGEV_RAMON_SUNSET_GUIDE.description).toBe(
-      "מחפשים שקיעה במדבר הנגב ובמצפה רמון? תצפית בהר גמל על המכתש, ועוד נקודות בנגב, עם שעת שקיעה מוקדמת בחורף וקישורים למפה.",
+      "איפה לראות שקיעה במדבר הנגב ובמצפה רמון? תצפית הר גמל על המכתש ותצפית בשדה בוקר, עם שעת שקיעה מוקדמת בחורף וקישורים לנקודות במפה.",
     );
     expect(NEGEV_RAMON_SUNSET_GUIDE.description.length).toBeLessThanOrEqual(160);
     expect(NEGEV_RAMON_SUNSET_GUIDE.regionPath).toBe("/regions/south-shfela");

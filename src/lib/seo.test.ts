@@ -22,8 +22,13 @@ import {
   pageSocialMetadata,
   regionPageJsonLd,
   regionsIndexJsonLd,
+  capSpotSearchDescription,
+  guideSearchTitle,
   spotCoverImage,
   spotJsonLd,
+  spotPageDescription,
+  spotPageTitle,
+  spotSearchRegionLabel,
   websiteJsonLd,
 } from "@/lib/seo";
 import { DEFAULT_SITE_URL } from "@/lib/site-url";
@@ -83,6 +88,125 @@ describe("search result titles", () => {
     expect(website.name).toBe(SITE_NAME);
     expect(website.alternateName).toBe(SITE_TAGLINE);
     expect(website.name).not.toBe(HOME_TITLE);
+  });
+});
+
+describe("spot search snippets", () => {
+  const jerusalemSpot = {
+    name: "תצפית הפסנתר",
+    description:
+      "בהרי ירושלים ליד יד קנדי על נוף שמשקיף לכיוון מודיעין יש נקודת תצפית מרהיבה. בתצפית יש פסנתר מאבן.",
+    region: "ירושלים",
+    lat: 31.7955,
+    lng: 35.0654,
+    parking: "yes",
+    accessibility: "no",
+  };
+
+  it("starts with the spot name and says it is a sunset spot in its region", () => {
+    const description = spotPageDescription(jerusalemSpot);
+
+    expect(description.startsWith("תצפית הפסנתר:")).toBe(true);
+    expect(description).toContain("נקודת שקיעה בירושלים.");
+    expect(description).toContain("יש חניה.");
+    expect(description).not.toContain("אין חניה");
+    expect(description).not.toContain("לא נגיש");
+    expect(description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("adds parking and accessibility only for yes, paid, and partial", () => {
+    expect(
+      spotPageDescription({ ...jerusalemSpot, parking: "paid", accessibility: "partial" }),
+    ).toContain("יש חניה בתשלום. נגיש חלקית לכיסא גלגלים.");
+    expect(
+      spotPageDescription({ ...jerusalemSpot, parking: "yes", accessibility: "yes" }),
+    ).toContain("יש חניה. נגיש לכיסא גלגלים.");
+    expect(
+      spotPageDescription({ ...jerusalemSpot, parking: "no", accessibility: "no" }),
+    ).not.toMatch(/חניה|נגיש/);
+    expect(
+      spotPageDescription({ ...jerusalemSpot, parking: null, accessibility: null }),
+    ).not.toMatch(/חניה|נגיש/);
+  });
+
+  it("uses the coordinate fallback region when the stored region is empty", () => {
+    const unlabeled = {
+      ...jerusalemSpot,
+      region: null,
+      lat: 31.77,
+      lng: 35.21,
+    };
+
+    expect(spotSearchRegionLabel(unlabeled)).toBe("ירושלים");
+    expect(spotPageTitle(unlabeled.name, spotSearchRegionLabel(unlabeled))).toBe(
+      "תצפית הפסנתר — שקיעה בירושלים",
+    );
+    expect(spotPageDescription(unlabeled)).toContain("נקודת שקיעה בירושלים.");
+    expect(spotPageTitle("חוף אמת המים", "קיסריה")).toBe("חוף אמת המים — שקיעה בקיסריה");
+  });
+
+  it("stops after the facts when the contributor description is empty", () => {
+    expect(
+      spotPageDescription({
+        ...jerusalemSpot,
+        description: "   ",
+        parking: "yes",
+        accessibility: "yes",
+      }),
+    ).toBe("תצפית הפסנתר: נקודת שקיעה בירושלים. יש חניה. נגיש לכיסא גלגלים.");
+  });
+
+  it("uses ישראל when neither a stored region nor coordinates place the spot", () => {
+    expect(
+      spotPageDescription({
+        name: "נקודה רחוקה",
+        description: "",
+        region: "  ",
+        lat: 0,
+        lng: 0,
+        parking: null,
+        accessibility: null,
+      }),
+    ).toBe("נקודה רחוקה: נקודת שקיעה בישראל.");
+  });
+
+  it("caps at 155 characters on a sentence end or a whole word", () => {
+    const sentenceCut = capSpotSearchDescription(
+      `${"א".repeat(40)}. ${"ב".repeat(50)}. ${"ג".repeat(80)}`,
+    );
+    expect(sentenceCut.endsWith(".")).toBe(true);
+    expect(sentenceCut.length).toBeGreaterThanOrEqual(80);
+    expect(sentenceCut.length).toBeLessThanOrEqual(155);
+    expect(sentenceCut).not.toContain("ג");
+
+    const wordCut = capSpotSearchDescription(
+      "גן הקיפוד: נקודת שקיעה בירושלים שכונת רמות. יש חניה. נגיש לכיסא גלגלים. בשכונת רמות בירושלים יש פארק שנגיש בתחבורה ציבורית פארק עם גן שעשועים שבילי הליכה ומקומות ישיבה. מכיוון שהפארק גדול יש פרטיות.",
+    );
+    expect(wordCut.endsWith("…")).toBe(true);
+    expect(wordCut.length).toBeLessThanOrEqual(155);
+    expect(wordCut.includes(" ")).toBe(true);
+    expect(wordCut.slice(0, -1).endsWith(" ")).toBe(false);
+    const lastWord = wordCut.slice(0, -1).split(" ").at(-1) ?? "";
+    expect(lastWord.length).toBeGreaterThan(0);
+    expect(
+      "גן הקיפוד: נקודת שקיעה בירושלים שכונת רמות. יש חניה. נגיש לכיסא גלגלים. בשכונת רמות בירושלים יש פארק שנגיש בתחבורה ציבורית פארק עם גן שעשועים שבילי הליכה ומקומות ישיבה. מכיוון שהפארק גדול יש פרטיות.".includes(
+        lastWord,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("guideSearchTitle", () => {
+  it("uses seoTitle when set and otherwise keeps the visible title", () => {
+    expect(
+      guideSearchTitle({
+        title: "איפה רואים שקיעה בירושלים? 6 תצפיות מומלצות בעיר",
+        seoTitle: "איפה רואים שקיעה בירושלים? 6 תצפיות מומלצות",
+      }),
+    ).toBe("איפה רואים שקיעה בירושלים? 6 תצפיות מומלצות");
+    expect(guideSearchTitle({ title: "שקיעות חורף על הים: איפה לראות שקיעה בחוף הים בחורף" })).toBe(
+      "שקיעות חורף על הים: איפה לראות שקיעה בחוף הים בחורף",
+    );
   });
 });
 

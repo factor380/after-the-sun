@@ -23,11 +23,12 @@ import {
   WINTER_SOURCE,
 } from "@/lib/guides/jerusalem-sunset";
 import { loadGuideCoverMap } from "@/lib/guides/guide-covers";
-import { SITE_NAME, guideArticleJsonLd, indexRobots } from "@/lib/seo";
+import { SITE_NAME, guideArticleJsonLd, guideSearchTitle, indexRobots } from "@/lib/seo";
 import { canOptimizeSpotPhoto } from "@/lib/spot-cover";
 
 const PATH = JERUSALEM_SUNSET_GUIDE.path;
 const TITLE = JERUSALEM_SUNSET_GUIDE.title;
+const SEARCH_TITLE = guideSearchTitle(JERUSALEM_SUNSET_GUIDE);
 const DESCRIPTION = JERUSALEM_SUNSET_GUIDE.description;
 const PUBLISHED = `${JERUSALEM_SUNSET_GUIDE.datePublished}T00:00:00.000Z`;
 
@@ -44,12 +45,12 @@ const textLink =
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: SEARCH_TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   robots: indexRobots,
   openGraph: {
-    title: `${TITLE} | ${SITE_NAME}`,
+    title: `${SEARCH_TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
     url: PATH,
     siteName: SITE_NAME,
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${TITLE} | ${SITE_NAME}`,
+    title: `${SEARCH_TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
   },
 };

@@ -30,8 +30,11 @@ describe("north and golan sunset guide", () => {
     expect(NORTH_GOLAN_SUNSET_GUIDE.title).toBe(
       "איפה לראות שקיעה בצפון ובגולן: מהים בחיפה ועד הכנרת",
     );
+    expect(NORTH_GOLAN_SUNSET_GUIDE.seoTitle).toBe(
+      "שקיעה בצפון ובגולן: תצפיות בחיפה, בגליל ובכנרת",
+    );
     expect(NORTH_GOLAN_SUNSET_GUIDE.description).toBe(
-      "מחפשים שקיעה בצפון ובגולן? תצפיות בחיפה, בגליל ובכנרת, עם קישורים לנקודות, מידע על חניה ונגישות והסתייגויות שחשוב להכיר לפני שיוצאים.",
+      "איפה לראות שקיעה בצפון ובגולן? סטלה מאריס וחוף אכזיב מול הים, חוף סוסיתא ותצפית כנרת מנדל בכנרת, ומצפור גיא בגליל, עם חניה ונגישות.",
     );
     expect(NORTH_GOLAN_SUNSET_GUIDE.description.length).toBeLessThanOrEqual(160);
     expect(NORTH_GOLAN_SUNSET_GUIDE.regionPath).toBe("/regions/haifa-north");

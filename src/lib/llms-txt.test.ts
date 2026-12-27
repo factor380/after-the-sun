@@ -76,7 +76,7 @@ describe("buildLlmsTxt", () => {
     expect(SUNSET_REGIONS).toHaveLength(7);
     expect(publicRegionPages()).toHaveLength(SUNSET_REGIONS.length + 1);
     expect(pages).toContain(`](${origin}/regions):`);
-    expect(pages).toContain("שקיעה בישראל לפי אזור:");
+    expect(pages).toContain("בישראל השמש שוקעת במערב.");
     expect(lines.every((line) => LINK_LINE.test(line))).toBe(true);
 
     expect(pages).toContain(`](${origin}):`);
@@ -139,7 +139,7 @@ describe("buildLlmsTxt", () => {
     for (const page of publicRegionPages()) {
       const entry = entries.find((item) => item.url === `${origin}${page.path}`);
       expect((entry?.lastModified as Date).toISOString(), page.path).toBe(
-        "2026-12-06T00:00:00.000Z",
+        "2026-12-27T00:00:00.000Z",
       );
     }
     expect(entries.some((entry) => entry.url === `${origin}/regions/judea-samaria`)).toBe(

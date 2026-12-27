@@ -25,6 +25,7 @@ import {
 } from "@/lib/regions";
 import {
   SITE_NAME,
+  guideSearchTitle,
   indexRobots,
   noIndexRobots,
   regionPageJsonLd,
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "האזור לא נמצא", robots: noIndexRobots };
   }
 
-  const title = region.title;
+  const title = guideSearchTitle(region);
   const description = truncateMeta(region.description);
   const path = regionPath(region.slug);
   const brandedTitle = `${title} | ${SITE_NAME}`;
