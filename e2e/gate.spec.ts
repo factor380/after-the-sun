@@ -1,6 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import {
+  DEAD_SEA_SUNSET_BRIEFS,
+  DEAD_SEA_SUNSET_PLACES,
+} from "../src/lib/guides/dead-sea-sunset";
+import {
   GALILEE_WINTER_SUNSET_BRIEF,
   GALILEE_WINTER_SUNSET_PLACES,
 } from "../src/lib/guides/galilee-winter-sunset";
@@ -69,6 +73,8 @@ const GUIDE_SPOT_PATHS = new Set([
   SAMARIA_SUNSET_BRIEF.path,
   ...GALILEE_WINTER_SUNSET_PLACES.map((place) => place.path),
   GALILEE_WINTER_SUNSET_BRIEF.path,
+  ...DEAD_SEA_SUNSET_PLACES.map((place) => place.path),
+  ...DEAD_SEA_SUNSET_BRIEFS.map((brief) => brief.path),
 ]);
 
 const TINY_JPEG = Buffer.from([

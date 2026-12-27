@@ -5,6 +5,7 @@ import { guidesForSpot } from "@/lib/guides/spot-guides";
 const TEL_AVIV = "/guides/tel-aviv-sunset";
 const JERUSALEM = "/guides/jerusalem-sunset";
 const GUSH = "/guides/gush-etzion-sunset";
+const DEAD_SEA = "/guides/dead-sea-sunset";
 const SAMARIA = "/guides/samaria-sunset";
 const NORTH = "/guides/north-golan-sunset";
 const GALILEE = "/guides/galilee-winter-sunset";
@@ -33,6 +34,10 @@ describe("guidesForSpot", () => {
     expect(hrefs("mitzpe-haruvim")).toEqual([GALILEE]);
     expect(hrefs("ha-hermon", { region: "חרמון" })).toEqual([NORTH]);
     expect(hrefs("har-gilo")).toEqual([GUSH]);
+    expect(hrefs("pani-kadam")).toEqual([GUSH, DEAD_SEA]);
+    expect(hrefs("mitzpe-hapas")).toEqual([DEAD_SEA]);
+    expect(hrefs("mirpeset-im-hamalach-be-mitzpe-iricho")).toEqual([DEAD_SEA]);
+    expect(hrefs("gan-ha-tzuk-kfar-adomim")).toEqual([DEAD_SEA]);
     expect(hrefs("breichat-ha-tzavim")).toEqual([SAMARIA]);
     expect(hrefs("agamon-hefer", { region: "עמק חפר" })).toEqual([WINTER]);
     expect(hrefs("tayelet-ashkelon")).toEqual([SHFELA, WINTER]);
@@ -69,6 +74,10 @@ describe("guidesForSpot", () => {
       { slug: "kibotz-ailon" },
       { slug: "ha-hermon", region: "חרמון" },
       { slug: "har-gilo" },
+      { slug: "pani-kadam" },
+      { slug: "mitzpe-hapas" },
+      { slug: "mirpeset-im-hamalach-be-mitzpe-iricho" },
+      { slug: "gan-ha-tzuk-kfar-adomim" },
       { slug: "breichat-ha-tzavim" },
       { slug: "agamon-hefer", region: "עמק חפר" },
       { slug: "namal-yafo" },
