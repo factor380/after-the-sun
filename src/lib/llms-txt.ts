@@ -1,3 +1,4 @@
+import { DEAD_SEA_SUNSET_GUIDE } from "@/lib/guides/dead-sea-sunset";
 import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
@@ -116,6 +117,11 @@ function pageLinks(): PageLink[] {
       label: GALILEE_WINTER_SUNSET_GUIDE.title,
       path: GALILEE_WINTER_SUNSET_GUIDE.path,
       note: GALILEE_WINTER_SUNSET_GUIDE.description,
+    },
+    {
+      label: DEAD_SEA_SUNSET_GUIDE.title,
+      path: DEAD_SEA_SUNSET_GUIDE.path,
+      note: DEAD_SEA_SUNSET_GUIDE.description,
     },
     {
       label: "Sitemap",

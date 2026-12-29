@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SpotAmenityIcons } from "@/components/spots/SpotAmenities";
+import { DEAD_SEA_SUNSET_GUIDE } from "@/lib/guides/dead-sea-sunset";
 import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
@@ -56,6 +57,9 @@ export function HomeSpotIndex({ spots }: { spots: SpotSummary[] }) {
           </li>
           <li>
             <Link href={GALILEE_WINTER_SUNSET_GUIDE.path}>מדריך שקיעות חורף בגליל</Link>
+          </li>
+          <li>
+            <Link href={DEAD_SEA_SUNSET_GUIDE.path}>מדריך שקיעה בים המלח</Link>
           </li>
         </ul>
       </nav>

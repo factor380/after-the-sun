@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DEAD_SEA_SUNSET_GUIDE } from "@/lib/guides/dead-sea-sunset";
 import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
@@ -194,6 +195,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}${GALILEE_WINTER_SUNSET_GUIDE.path}`,
       lastModified: lastModified(
         new Date(`${GALILEE_WINTER_SUNSET_GUIDE.dateModified}T00:00:00.000Z`),
+      ),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}${DEAD_SEA_SUNSET_GUIDE.path}`,
+      lastModified: lastModified(
+        new Date(`${DEAD_SEA_SUNSET_GUIDE.dateModified}T00:00:00.000Z`),
       ),
       changeFrequency: "monthly",
       priority: 0.7,

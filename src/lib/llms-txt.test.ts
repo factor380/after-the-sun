@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { DEAD_SEA_SUNSET_GUIDE } from "@/lib/guides/dead-sea-sunset";
 import { GALILEE_WINTER_SUNSET_GUIDE } from "@/lib/guides/galilee-winter-sunset";
 import { GUSH_ETZION_SUNSET_GUIDE } from "@/lib/guides/gush-etzion-sunset";
 import { JERUSALEM_SUNSET_GUIDE } from "@/lib/guides/jerusalem-sunset";
@@ -72,7 +73,7 @@ describe("buildLlmsTxt", () => {
     const pages = pageSection(text);
     const lines = linkLines(pages);
 
-    expect(lines).toHaveLength(2 + publicRegionPages().length + 10);
+    expect(lines).toHaveLength(2 + publicRegionPages().length + 11);
     expect(SUNSET_REGIONS).toHaveLength(7);
     expect(publicRegionPages()).toHaveLength(SUNSET_REGIONS.length + 1);
     expect(pages).toContain(`](${origin}/regions):`);
@@ -111,6 +112,9 @@ describe("buildLlmsTxt", () => {
     expect(pages).toContain(`](${origin}${GALILEE_WINTER_SUNSET_GUIDE.path}):`);
     expect(pages).toContain(GALILEE_WINTER_SUNSET_GUIDE.title);
     expect(pages).toContain(GALILEE_WINTER_SUNSET_GUIDE.description);
+    expect(pages).toContain(`](${origin}${DEAD_SEA_SUNSET_GUIDE.path}):`);
+    expect(pages).toContain(DEAD_SEA_SUNSET_GUIDE.title);
+    expect(pages).toContain(DEAD_SEA_SUNSET_GUIDE.description);
     expect(pages).toContain(`](${origin}/sitemap.xml):`);
     expect(pages).toContain("המפה הקהילתית של נקודות השקיעה בישראל.");
     expect(pages).toContain("אלה נקודות השקיעה שסומנו בתל אביב–יפו על המפה.");
@@ -315,6 +319,7 @@ describe("canonical domain", () => {
         `${origin}${GUSH_ETZION_SUNSET_GUIDE.path}`,
         `${origin}${SAMARIA_SUNSET_GUIDE.path}`,
         `${origin}${GALILEE_WINTER_SUNSET_GUIDE.path}`,
+        `${origin}${DEAD_SEA_SUNSET_GUIDE.path}`,
       ]),
     );
 
