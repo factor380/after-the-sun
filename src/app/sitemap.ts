@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
  * UTC midnight on the change day. A clock time on that day was still in the future
  * for part of the day, and `lastModified` uses this value as the floor for region pages.
  */
-const PUBLIC_MARKUP_REVISION = new Date("2026-12-06T00:00:00.000Z");
+const PUBLIC_MARKUP_REVISION = new Date("2026-12-27T00:00:00.000Z");
 /**
  * Region page copy changed on this calendar day.
  * If the change ships on a later calendar day, bump this to that day's UTC midnight.

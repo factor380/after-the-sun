@@ -23,11 +23,12 @@ import {
   type CopyPart,
   type NegevPlace,
 } from "@/lib/guides/negev-ramon-sunset";
-import { SITE_NAME, guideArticleJsonLd, indexRobots } from "@/lib/seo";
+import { SITE_NAME, guideArticleJsonLd, guideSearchTitle, indexRobots } from "@/lib/seo";
 import { canOptimizeSpotPhoto } from "@/lib/spot-cover";
 
 const PATH = NEGEV_RAMON_SUNSET_GUIDE.path;
 const TITLE = NEGEV_RAMON_SUNSET_GUIDE.title;
+const SEARCH_TITLE = guideSearchTitle(NEGEV_RAMON_SUNSET_GUIDE);
 const DESCRIPTION = NEGEV_RAMON_SUNSET_GUIDE.description;
 const PUBLISHED = `${NEGEV_RAMON_SUNSET_GUIDE.datePublished}T00:00:00.000Z`;
 const MODIFIED = `${NEGEV_RAMON_SUNSET_GUIDE.dateModified}T00:00:00.000Z`;
@@ -43,12 +44,12 @@ const textLink =
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: SEARCH_TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   robots: indexRobots,
   openGraph: {
-    title: `${TITLE} | ${SITE_NAME}`,
+    title: `${SEARCH_TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
     url: PATH,
     siteName: SITE_NAME,
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${TITLE} | ${SITE_NAME}`,
+    title: `${SEARCH_TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
   },
 };

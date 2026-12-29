@@ -166,12 +166,86 @@ test("public pages, sitemap, robots, and llms.txt", async ({ request, baseURL })
   const spotHtml = htmlByPath.get(`/spots/${SEEDED_SPOT.slug}`) ?? "";
   expect(home).toContain(SEEDED_SPOT.name);
   expect(headingText(spotHtml)).toContain(SEEDED_SPOT.name);
+  expect(documentTitle(spotHtml)).toBe(
+    `${SEEDED_SPOT.name} — שקיעה ב${SEEDED_SPOT.region} | After the Sun`,
+  );
+  expect(metaContents(spotHtml, "name", "description")[0]).toBe(
+    `${SEEDED_SPOT.name}: נקודת שקיעה ב${SEEDED_SPOT.region}. יש חניה. נגיש חלקית לכיסא גלגלים. ${SEEDED_SPOT.description}`,
+  );
   expect(spotHtml).toContain('href="/guides/tel-aviv-sunset"');
   expect(spotHtml).toContain('href="/guides/winter-coast-sunset"');
   const noFaqHtml = await (
     await request.get(`/spots/${NO_FAQ_SPOT.slug}`, { maxRedirects: 0 })
   ).text();
   expect(noFaqHtml).toContain("/guides/shfela-south-sunset");
+  expect(documentTitle(noFaqHtml)).toBe(
+    `${NO_FAQ_SPOT.name} — שקיעה בדרום והשפלה | After the Sun`,
+  );
+  expect(metaContents(noFaqHtml, "name", "description")[0]).toBe(
+    `${NO_FAQ_SPOT.name}: נקודת שקיעה בדרום והשפלה. ${NO_FAQ_SPOT.description}`,
+  );
+  expect(headingText(noFaqHtml)).toContain(NO_FAQ_SPOT.name);
+
+  const jerusalemGuide = htmlByPath.get("/guides/jerusalem-sunset") ?? "";
+  expect(documentTitle(jerusalemGuide)).toBe(
+    "איפה רואים שקיעה בירושלים? 6 תצפיות מומלצות | After the Sun",
+  );
+  expect(metaContents(jerusalemGuide, "name", "description")[0]).toBe(
+    "איפה רואים שקיעה בירושלים? הר הרצל, תצפית הפסנתר, גן הקיפוד ברמות, מצפה אודי, עין עוזי ומרכז וולפסון, עם שעות שקיעה בחורף, חניה ונגישות.",
+  );
+  expect(headingText(jerusalemGuide)).toContain(
+    "איפה רואים שקיעה בירושלים? 6 תצפיות מומלצות בעיר",
+  );
+
+  const northGuide = htmlByPath.get("/guides/north-golan-sunset") ?? "";
+  expect(documentTitle(northGuide)).toBe(
+    "שקיעה בצפון ובגולן: תצפיות בחיפה, בגליל ובכנרת | After the Sun",
+  );
+  expect(headingText(northGuide)).toContain(
+    "איפה לראות שקיעה בצפון ובגולן: מהים בחיפה ועד הכנרת",
+  );
+
+  const negevGuide = htmlByPath.get("/guides/negev-ramon-sunset") ?? "";
+  expect(documentTitle(negevGuide)).toBe(
+    "שקיעה במדבר ובמצפה רמון: הר גמל ושדה בוקר | After the Sun",
+  );
+  expect(headingText(negevGuide)).toContain(
+    "איפה לראות שקיעה במדבר הנגב ובמצפה רמון: מתצפית הר גמל עד שדה בוקר",
+  );
+
+  const winterCoast = htmlByPath.get("/guides/winter-coast-sunset") ?? "";
+  expect(documentTitle(winterCoast)).toBe(
+    "שקיעות חורף על הים: איפה לראות שקיעה בחוף הים בחורף | After the Sun",
+  );
+  expect(metaContents(winterCoast, "name", "description")[0]).toBe(
+    "איפה לראות שקיעה בחוף הים בחורף? נמל יפו, חוף הילטון, טיילת המצוק בנתניה ועוד חופים וטיילות עד אכזיב, עם שעת שקיעה, חניה ונגישות.",
+  );
+
+  const regionsIndex = htmlByPath.get("/regions") ?? "";
+  expect(documentTitle(regionsIndex)).toBe(
+    "איפה רואים שקיעה בישראל לפי אזור | After the Sun",
+  );
+  expect(metaContents(regionsIndex, "name", "description")[0]).toBe(
+    "בישראל השמש שוקעת במערב. בחרו אזור לשקיעה: תל אביב–יפו, ירושלים, חיפה והצפון, השרון והחוף, יהודה, שומרון ובנימין, והדרום והשפלה, עם הנקודות שסומנו בכל אזור.",
+  );
+  expect(headingText(regionsIndex)).toContain("איפה רואים שקיעה בישראל לפי אזור");
+
+  const haifaRegion = htmlByPath.get("/regions/haifa-north") ?? "";
+  expect(documentTitle(haifaRegion)).toBe(
+    "שקיעה בצפון ובחיפה: נקודות שקיעה באזור | After the Sun",
+  );
+  expect(metaContents(haifaRegion, "name", "description")[0]).toBe(
+    "איפה לראות שקיעה בצפון? נקודות שקיעה בחיפה, בגליל, בגלבוע, בעמקים, בכנרת ובגולן, כולל מצפור גיא, סטלה מאריס וחוף אכזיב, עם קישור לכל נקודה.",
+  );
+  expect(headingText(haifaRegion)).toContain("נקודות שקיעה בחיפה ובצפון");
+
+  const telAvivRegion = htmlByPath.get("/regions/tel-aviv") ?? "";
+  expect(documentTitle(telAvivRegion)).toBe(
+    "נקודות שקיעה בתל אביב–יפו | After the Sun",
+  );
+  expect(metaContents(telAvivRegion, "name", "description")[0]).toBe(
+    "איפה לראות שקיעה בתל אביב–יפו? חוף הילטון, חוף גורדון ונמל יפו, עם קישור לעמוד של כל נקודה ולמדריכי השקיעה של תל אביב ושל חוף הים בחורף.",
+  );
 
   const attractions = jsonLdBlocks(spotHtml).flatMap((block) =>
     findTypedNodes(block, "TouristAttraction"),

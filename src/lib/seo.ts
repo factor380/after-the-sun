@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { spotAmenityFeatures } from "@/lib/spot-amenities";
+import { regionForSpot } from "@/lib/regions";
+import {
+  normalizeAccessibility,
+  normalizeParking,
+  spotAmenityFeatures,
+} from "@/lib/spot-amenities";
 import { spotPublicPath } from "@/lib/spot-slug";
 import type { SpotSummary } from "@/types/spot";
 import { absoluteUrl, getSiteUrl } from "@/lib/site-url";
@@ -73,6 +78,43 @@ export const indexRobots: Metadata["robots"] = {
 
 export function spotPageTitle(name: string, region: string | null): string {
   return region ? `${name} — שקיעה ב${region}` : name;
+}
+
+/**
+ * Search title for a guide or region page. `seoTitle` is metadata only;
+ * the visible H1 keeps `title`.
+ */
+export function guideSearchTitle(guide: {
+  title: string;
+  seoTitle?: string;
+}): string {
+  const seoTitle = guide.seoTitle?.trim();
+  return seoTitle ? seoTitle : guide.title;
+}
+
+/**
+ * After the prefix ב, a fallback name that starts with the definite article
+ * ה drops that article: "הדרום והשפלה" becomes "דרום והשפלה".
+ * Stored spot labels are left as written.
+ */
+export function snippetRegionAfterBet(regionName: string): string {
+  return regionName.startsWith("ה") ? regionName.slice(1) : regionName;
+}
+
+/**
+ * Region text for a spot snippet. A stored label is used as written.
+ * An empty label falls back to the coordinate region name, with a leading
+ * definite article removed so the ב prefix stays grammatical.
+ */
+export function spotSearchRegionLabel(spot: {
+  region: string | null;
+  lat: number;
+  lng: number;
+}): string | null {
+  const stored = spot.region?.replace(/\s+/g, " ").trim() ?? "";
+  if (stored) return stored;
+  const fallback = regionForSpot({ region: null, lat: spot.lat, lng: spot.lng })?.name;
+  return fallback ? snippetRegionAfterBet(fallback) : null;
 }
 
 /** Absolute URL of the home page Open Graph card. */
@@ -180,18 +222,90 @@ export function spotCoverImage(spot: {
   return defaultOgImage();
 }
 
-export function spotPageDescription(
-  description: string,
-  region: string | null,
+const SPOT_DESCRIPTION_MAX = 155;
+const SPOT_DESCRIPTION_SENTENCE_MIN = 80;
+
+function collapseMeta(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function endSentence(text: string): string {
+  return /[.!?…]$/.test(text) ? text : `${text}.`;
+}
+
+function parkingSnippet(parking: string | null | undefined): string | null {
+  const value = normalizeParking(parking);
+  if (value === "paid") return "יש חניה בתשלום";
+  if (value === "yes") return "יש חניה";
+  return null;
+}
+
+function accessibilitySnippet(
+  accessibility: string | null | undefined,
+): string | null {
+  const value = normalizeAccessibility(accessibility);
+  if (value === "partial") return "נגיש חלקית לכיסא גלגלים";
+  if (value === "yes") return "נגיש לכיסא גלגלים";
+  return null;
+}
+
+/**
+ * Cap a search snippet at `max` characters.
+ * Prefer the last sentence end that still leaves 80 characters; otherwise
+ * cut on a word boundary and add an ellipsis. Never split a word.
+ */
+export function capSpotSearchDescription(
+  text: string,
+  max = SPOT_DESCRIPTION_MAX,
 ): string {
-  const base = description.replace(/\s+/g, " ").trim();
-  const place = region
-    ? `נקודת שקיעה ב${region}, ישראל`
+  const collapsed = collapseMeta(text);
+  if (collapsed.length <= max) return collapsed;
+
+  const window = collapsed.slice(0, max);
+  let lastSentenceEnd = -1;
+  for (let index = 0; index < window.length; index += 1) {
+    const char = window[index];
+    if (char === "." || char === "!" || char === "?" || char === "…") {
+      const end = index + 1;
+      if (end >= SPOT_DESCRIPTION_SENTENCE_MIN) lastSentenceEnd = end;
+    }
+  }
+  if (lastSentenceEnd >= SPOT_DESCRIPTION_SENTENCE_MIN) {
+    return collapsed.slice(0, lastSentenceEnd).trimEnd();
+  }
+
+  const budget = collapsed.slice(0, Math.max(0, max - 1));
+  const lastSpace = budget.lastIndexOf(" ");
+  const cut = (lastSpace > 0 ? budget.slice(0, lastSpace) : budget).trimEnd();
+  return `${cut}…`;
+}
+
+export function spotPageDescription(spot: {
+  name: string;
+  description: string;
+  region: string | null;
+  lat: number;
+  lng: number;
+  parking?: string | null;
+  accessibility?: string | null;
+}): string {
+  const name = collapseMeta(spot.name);
+  const regionLabel = spotSearchRegionLabel(spot);
+  const place = regionLabel
+    ? `נקודת שקיעה ב${regionLabel}`
     : "נקודת שקיעה בישראל";
-  if (!base) return truncateMeta(`${place}.`);
-  if (base.length >= 110) return truncateMeta(base);
-  const ended = /[.!?…]$/.test(base) ? base : `${base}.`;
-  return truncateMeta(`${ended} ${place}.`);
+  const parts = [`${name}: ${place}.`];
+
+  const parking = parkingSnippet(spot.parking);
+  if (parking) parts.push(`${parking}.`);
+
+  const accessibility = accessibilitySnippet(spot.accessibility);
+  if (accessibility) parts.push(`${accessibility}.`);
+
+  const contributor = collapseMeta(spot.description);
+  if (contributor) parts.push(endSentence(contributor));
+
+  return capSpotSearchDescription(parts.join(" "));
 }
 
 export function aboutPageJsonLd(input: { title: string; description: string }) {
