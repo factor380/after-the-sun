@@ -1,9 +1,18 @@
 /** Embed origin for the red-sunset chance card. CSP `frame-src` uses this host. */
 export const RED_SUNSET_CHANCE_ORIGIN = "https://sky.travel-il.com";
 
+/** Shared embed page. Availability is checked once for every spot, not per coordinates. */
+export const RED_SUNSET_CHANCE_PAGE_URL = `${RED_SUNSET_CHANCE_ORIGIN}/spot.html`;
+
 export const RED_SUNSET_CHANCE_TITLE = "הסיכוי לשקיעה אדומה";
 
 export const RED_SUNSET_CHANCE_HEIGHT_PX = 176;
+
+/** Keep the availability probe from blocking a spot page render. */
+export const RED_SUNSET_CHANCE_AVAILABILITY_TIMEOUT_MS = 2000;
+
+/** Match the spot-page ISR window so every spot reuses one cached check. */
+export const RED_SUNSET_CHANCE_AVAILABILITY_REVALIDATE_SECONDS = 600;
 
 /**
  * Scripts, same-origin fetches, and the card's `target="_blank"` link.
@@ -37,5 +46,27 @@ export function redSunsetChanceUrl(
 ): string | null {
   if (typeof lat !== "number" || typeof lng !== "number") return null;
   if (!isValidCoordinate(lat, lng)) return null;
-  return `${RED_SUNSET_CHANCE_ORIGIN}/spot.html?at=${roundCoord(lat)},${roundCoord(lng)}`;
+  return `${RED_SUNSET_CHANCE_PAGE_URL}?at=${roundCoord(lat)},${roundCoord(lng)}`;
+}
+
+/**
+ * True only when the shared embed page answers 2xx.
+ * Timeout, network error, or any other failure hides the widget and never throws.
+ */
+export async function isRedSunsetChanceAvailable(): Promise<boolean> {
+  try {
+    const response = await fetch(RED_SUNSET_CHANCE_PAGE_URL, {
+      method: "GET",
+      signal: AbortSignal.timeout(RED_SUNSET_CHANCE_AVAILABILITY_TIMEOUT_MS),
+      next: { revalidate: RED_SUNSET_CHANCE_AVAILABILITY_REVALIDATE_SECONDS },
+    });
+    try {
+      await response.body?.cancel();
+    } catch {
+      // Status is enough; a stuck body must not hide a reachable page.
+    }
+    return response.ok;
+  } catch {
+    return false;
+  }
 }

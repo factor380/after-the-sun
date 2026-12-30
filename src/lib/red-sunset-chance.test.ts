@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { redSunsetChanceUrl } from "./red-sunset-chance";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  RED_SUNSET_CHANCE_AVAILABILITY_REVALIDATE_SECONDS,
+  RED_SUNSET_CHANCE_AVAILABILITY_TIMEOUT_MS,
+  RED_SUNSET_CHANCE_PAGE_URL,
+  isRedSunsetChanceAvailable,
+  redSunsetChanceUrl,
+} from "./red-sunset-chance";
 
 describe("redSunsetChanceUrl", () => {
   it("builds the embed URL from latitude and longitude", () => {
@@ -25,5 +31,66 @@ describe("redSunsetChanceUrl", () => {
     expect(redSunsetChanceUrl(31.7683, Number.POSITIVE_INFINITY)).toBeNull();
     expect(redSunsetChanceUrl(91, 35)).toBeNull();
     expect(redSunsetChanceUrl(31, 181)).toBeNull();
+  });
+});
+
+describe("isRedSunsetChanceAvailable", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("returns true when the shared embed page answers 200", async () => {
+    const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(isRedSunsetChanceAvailable()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledWith(
+      RED_SUNSET_CHANCE_PAGE_URL,
+      expect.objectContaining({
+        method: "GET",
+        next: { revalidate: RED_SUNSET_CHANCE_AVAILABILITY_REVALIDATE_SECONDS },
+      }),
+    );
+    const [, init] = fetchMock.mock.calls[0] as unknown as [
+      unknown,
+      RequestInit,
+    ];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(RED_SUNSET_CHANCE_AVAILABILITY_TIMEOUT_MS).toBe(2000);
+    expect(RED_SUNSET_CHANCE_PAGE_URL).toBe("https://sky.travel-il.com/spot.html");
+  });
+
+  it("returns false when the embed page answers 500 or 404", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("error", { status: 500 })),
+    );
+    await expect(isRedSunsetChanceAvailable()).resolves.toBe(false);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("missing", { status: 404 })),
+    );
+    await expect(isRedSunsetChanceAvailable()).resolves.toBe(false);
+  });
+
+  it("returns false when fetch throws or times out", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    await expect(isRedSunsetChanceAvailable()).resolves.toBe(false);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException("The operation was aborted", "TimeoutError");
+      }),
+    );
+    await expect(isRedSunsetChanceAvailable()).resolves.toBe(false);
   });
 });
