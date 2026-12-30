@@ -50,6 +50,30 @@ export function redSunsetChanceUrl(
 }
 
 /**
+ * True when this spot can show the widget: valid coordinates and a reachable embed.
+ * Callers should use this once per page so the sunset line and the iframe agree.
+ */
+export async function shouldShowRedSunsetChance(
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+): Promise<boolean> {
+  if (!redSunsetChanceUrl(lat, lng)) return false;
+  try {
+    return await isRedSunsetChanceAvailable();
+  } catch {
+    return false;
+  }
+}
+
+/** Keep our sunset line only when the widget is not on the page. */
+export function shouldShowSpotSunsetTodayLine(
+  sunset: string | null,
+  showRedSunset: boolean,
+): boolean {
+  return sunset !== null && !showRedSunset;
+}
+
+/**
  * True only when the shared embed page answers 2xx.
  * Timeout, network error, or any other failure hides the widget and never throws.
  */

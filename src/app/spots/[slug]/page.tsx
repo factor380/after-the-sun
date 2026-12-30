@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import SpotLocationMapClient from "@/components/map/SpotLocationMapClient";
 import RedSunsetChance from "@/components/spots/RedSunsetChance";
+import SpotSunsetToday from "@/components/spots/SpotSunsetToday";
 import ShareSpotButton from "@/components/spots/ShareSpotButton";
 import SpotContributorTools from "@/components/spots/SpotContributorTools";
 import {
@@ -16,6 +17,10 @@ import JsonLd from "@/components/seo/JsonLd";
 import { T } from "@/components/T";
 import { dictionary } from "@/lib/i18n/dictionaries";
 import { sunsetTime } from "@/lib/geo/sunset";
+import {
+  shouldShowRedSunsetChance,
+  shouldShowSpotSunsetTodayLine,
+} from "@/lib/red-sunset-chance";
 import { allowStaticDataFallback } from "@/lib/static-data-fallback";
 import { matchingRegion, regionForSpot, regionPath } from "@/lib/regions";
 import {
@@ -105,6 +110,7 @@ export default async function SpotDetailPage({ params }: PageProps) {
   if (!spot) notFound();
 
   const sunset = sunsetTime(spot.lat, spot.lng);
+  const showRedSunset = await shouldShowRedSunsetChance(spot.lat, spot.lng);
   const faqs = spotFaq(spot);
   const areaGuides = guidesForSpot(spot);
   const share = buildSpotShare({ slug: spot.slug, name: spot.name });
@@ -166,13 +172,8 @@ export default async function SpotDetailPage({ params }: PageProps) {
             {`${dictionary.addedByPrefix} ${spot.contributorName}`}
           </p>
         ) : null}
-        {sunset ? (
-          <p className="mt-3 text-sm text-[var(--sand-muted)]">
-            <T k="sunsetToday" />{" "}
-            <time dateTime={sunset} className="font-medium tabular-nums text-[var(--sand)]">
-              {sunset}
-            </time>
-          </p>
+        {shouldShowSpotSunsetTodayLine(sunset, showRedSunset) && sunset ? (
+          <SpotSunsetToday sunset={sunset} />
         ) : null}
 
         {spot.description.trim() ? (
@@ -181,7 +182,9 @@ export default async function SpotDetailPage({ params }: PageProps) {
           </p>
         ) : null}
         <SpotAmenityNotes spot={spot} />
-        <RedSunsetChance lat={spot.lat} lng={spot.lng} />
+        {showRedSunset ? (
+          <RedSunsetChance lat={spot.lat} lng={spot.lng} />
+        ) : null}
         {faqs.length > 0 ? <SpotFaq items={faqs} /> : null}
         <SpotAreaGuides guides={areaGuides} />
 
