@@ -16,7 +16,7 @@ export function contentSecurityPolicy(isDev: boolean): string {
     "img-src 'self' data: blob: https:",
     "font-src 'self'",
     `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.tile.openstreetmap.org ${GOOGLE_IDENTITY_GSI_PREFIX}${isDev ? " ws: wss:" : ""}`,
-    `frame-src 'self' ${GOOGLE_IDENTITY_GSI_PREFIX}`,
+    `frame-src 'self' ${GOOGLE_IDENTITY_GSI_PREFIX} https://sky.travel-il.com`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
