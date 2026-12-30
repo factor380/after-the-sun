@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import SpotLocationMapClient from "@/components/map/SpotLocationMapClient";
+import RedSunsetChance from "@/components/spots/RedSunsetChance";
 import ShareSpotButton from "@/components/spots/ShareSpotButton";
 import SpotContributorTools from "@/components/spots/SpotContributorTools";
 import {
@@ -180,6 +181,7 @@ export default async function SpotDetailPage({ params }: PageProps) {
           </p>
         ) : null}
         <SpotAmenityNotes spot={spot} />
+        <RedSunsetChance lat={spot.lat} lng={spot.lng} />
         {faqs.length > 0 ? <SpotFaq items={faqs} /> : null}
         <SpotAreaGuides guides={areaGuides} />
 

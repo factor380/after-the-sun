@@ -15,8 +15,22 @@ describe("contentSecurityPolicy", () => {
     for (const policy of [production, development]) {
       expect(policy).toContain(`script-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_SCRIPT_SRC}`);
       expect(policy).toContain(GOOGLE_IDENTITY_STYLE_SRC);
-      expect(policy).toContain(`frame-src 'self' ${GOOGLE_IDENTITY_GSI_PREFIX}`);
+      expect(policy).toContain(
+        `frame-src 'self' ${GOOGLE_IDENTITY_GSI_PREFIX} https://sky.travel-il.com`,
+      );
       expect(policy).toContain(GOOGLE_IDENTITY_GSI_PREFIX);
+      expect(policy).toMatch(
+        /connect-src 'self' https:\/\/\*\.supabase\.co wss:\/\/\*\.supabase\.co https:\/\/\*\.tile\.openstreetmap\.org/,
+      );
+      expect(policy).not.toContain("sky.travel-il.com/spot.html");
+      const connectSrc = policy
+        .split("; ")
+        .find((directive) => directive.startsWith("connect-src "));
+      const scriptSrc = policy
+        .split("; ")
+        .find((directive) => directive.startsWith("script-src "));
+      expect(connectSrc).not.toContain("sky.travel-il.com");
+      expect(scriptSrc).not.toContain("sky.travel-il.com");
       expect(policy).toContain("https://*.supabase.co");
       expect(policy).not.toContain("https://accounts.google.com/gsi/client/");
     }
