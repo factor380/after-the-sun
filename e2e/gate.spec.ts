@@ -154,6 +154,13 @@ test("public pages, sitemap, robots, and llms.txt", async ({ request, baseURL })
   }
 
   const home = htmlByPath.get("/") ?? "";
+  expect(home).toContain('role="tablist"');
+  expect(home).toContain("מדריכים");
+  expect(home).toContain('href="/guides/jerusalem-sunset"');
+  expect(home).toContain('id="spots-drawer-panel-guides"');
+  const tablistAt = home.indexOf('role="tablist"');
+  const tablistTag = home.slice(home.lastIndexOf("<", tablistAt), home.indexOf(">", tablistAt) + 1);
+  expect(tablistTag).not.toContain("lg:hidden");
   expectPrivatePageShare(
     htmlByPath.get("/spots/new") ?? "",
     "/spots/new",
@@ -180,6 +187,16 @@ test("public pages, sitemap, robots, and llms.txt", async ({ request, baseURL })
   );
   expect(spotHtml).toContain('href="/guides/tel-aviv-sunset"');
   expect(spotHtml).toContain('href="/guides/winter-coast-sunset"');
+  if (spotHtml.includes("sky.travel-il.com/spot.html")) {
+    const afterHeading = spotHtml.slice(spotHtml.indexOf("</h1>"));
+    const widgetAt = afterHeading.indexOf("sky.travel-il.com/spot.html");
+    const descriptionAt = afterHeading.indexOf(SEEDED_SPOT.description);
+    expect(widgetAt).toBeGreaterThan(-1);
+    expect(descriptionAt).toBeGreaterThan(widgetAt);
+    expect(afterHeading.indexOf("חניה ליד הנמל")).toBeGreaterThan(widgetAt);
+    expect(afterHeading).toContain("הסיכוי לשקיעה אדומה");
+    expect(afterHeading).not.toContain("שקיעה היום");
+  }
   const noFaqHtml = await (
     await request.get(`/spots/${NO_FAQ_SPOT.slug}`, { maxRedirects: 0 })
   ).text();

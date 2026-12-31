@@ -286,7 +286,7 @@ export function SpotsDrawer({
           role="tablist"
           aria-label="תוכן המגירה"
           aria-orientation="horizontal"
-          className="mb-3 flex shrink-0 border border-[var(--line)] lg:hidden"
+          className="mb-3 flex shrink-0 border border-[var(--line)]"
           onKeyDown={handleTabListKeyDown}
         >
           {DRAWER_TABS.map((tab) => {
@@ -320,8 +320,8 @@ export function SpotsDrawer({
           role="tabpanel"
           id={DRAWER_PANEL_ID.guides}
           aria-labelledby={DRAWER_TAB_ID.guides}
-          className={`${drawerPanelClass(panel === "guides")} min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain lg:mb-3 lg:shrink-0 lg:flex-none lg:overflow-visible ${
-            panel === "guides" ? "max-lg:flex-1" : ""
+          className={`${drawerPanelClass(panel === "guides")} min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain ${
+            panel === "guides" ? "flex-1" : ""
           }`}
         >
           <ul className="flex flex-col gap-2">

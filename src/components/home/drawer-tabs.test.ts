@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { drawerPanelClass, drawerTabFromKey } from "@/components/home/drawer-tabs";
 
 describe("drawer tabs", () => {
-  it("hides the inactive panel below lg and keeps it visible on desktop", () => {
+  it("hides the inactive panel at every breakpoint", () => {
     expect(drawerPanelClass(true)).toBe("flex");
-    expect(drawerPanelClass(false)).toBe("hidden lg:flex");
+    expect(drawerPanelClass(false)).toBe("hidden");
   });
 
   it("moves to the next tab with ArrowLeft in RTL and wraps", () => {

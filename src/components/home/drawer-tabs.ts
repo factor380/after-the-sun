@@ -14,11 +14,10 @@ export const DRAWER_PANEL_ID: Record<DrawerTab, string> = {
 
 /**
  * Display class for a tab panel. The inactive panel stays in the DOM and is
- * hidden with CSS below the `lg` breakpoint. At `lg` both panels stay visible,
- * which is the desktop drawer.
+ * hidden with CSS at every breakpoint so desktop matches the mobile tabs.
  */
 export function drawerPanelClass(active: boolean): string {
-  return active ? "flex" : "hidden lg:flex";
+  return active ? "flex" : "hidden";
 }
 
 /**
