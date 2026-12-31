@@ -54,7 +54,7 @@ describe("SpotsDrawer guide tabs", () => {
       tablistStart,
       html.indexOf(`id="${DRAWER_PANEL_ID.guides}"`),
     );
-    expect(tablist).toContain("lg:hidden");
+    expect(tablist).not.toContain("lg:hidden");
     expect(tablist).toContain("נקודות");
     expect(tablist).toContain("מדריכים");
     expect(tablist).toContain('aria-selected="true"');
@@ -71,7 +71,7 @@ describe("SpotsDrawer guide tabs", () => {
     expect(guidesTag).toContain('role="tabpanel"');
     expect(spotsTag).toContain('role="tabpanel"');
     expect(classTokens(guidesTag)).toContain("hidden");
-    expect(classTokens(guidesTag)).toContain("lg:flex");
+    expect(classTokens(guidesTag)).not.toContain("lg:flex");
     expect(classTokens(spotsTag)).toContain("flex");
     expect(classTokens(spotsTag)).not.toContain("hidden");
 

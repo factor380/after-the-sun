@@ -172,6 +172,9 @@ export default async function SpotDetailPage({ params }: PageProps) {
             {`${dictionary.addedByPrefix} ${spot.contributorName}`}
           </p>
         ) : null}
+        {showRedSunset ? (
+          <RedSunsetChance lat={spot.lat} lng={spot.lng} />
+        ) : null}
         {shouldShowSpotSunsetTodayLine(sunset, showRedSunset) && sunset ? (
           <SpotSunsetToday sunset={sunset} />
         ) : null}
@@ -182,9 +185,6 @@ export default async function SpotDetailPage({ params }: PageProps) {
           </p>
         ) : null}
         <SpotAmenityNotes spot={spot} />
-        {showRedSunset ? (
-          <RedSunsetChance lat={spot.lat} lng={spot.lng} />
-        ) : null}
         {faqs.length > 0 ? <SpotFaq items={faqs} /> : null}
         <SpotAreaGuides guides={areaGuides} />
 
